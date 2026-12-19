@@ -1,0 +1,8 @@
+build*/
+!build.ps1
+.vscode/
+.vs/
+*.user
+settings/
+OpenHamRadioPropagation-*.zip
+bin/

@@ -1,0 +1,456 @@
+@@ Sky wave | How to use
+## 3 · How to use the program
+1. **Set your station.** Enter your call and grid square. Type a target grid in Aim at and press **Aim** to point the beam at it, or set Beam az° yourself.
+2. **Pick a time.** Press **Now**, type a UTC date and time, drag the time slider, or use the Midday, Midnight and Grey-line buttons. Watch the ground ring and map turn day, grey line or night.
+3. **Describe the ionosphere.** Set Solar flux and Kp, or press **Fetch live…** (choose Live ionosonde) to load today's foF2, MUF, solar flux and Kp from the internet. If you know foF2 and MUF(3000)F2 for your area, choose My values and type them in.
+4. **Choose frequency and rays.** Pick a band. Start with a **Fan** (for example 2° to 40°) to see which angles come back, skip or escape. Click any ray — on the picture or in the table — to select it.
+5. **Read the selected ray.** The results panel shows where each hop lands (distance and grid), which layer reflected it and at what height, the absorption, and the signal strength and copy rating at each landing. The map shows the landing points along your great circle.
+6. **Find the right angle or band.** Press **Find best take-off angle** to reach your target, **Use lobe** to try your dipole's real angle, **Trace MUF & LUF** to see the usable frequency window, or switch Rays to Every band to compare all bands at once.
+7. **Estimate signal strength.** Enter your power, antenna gains, mode and the noise at the far end. Each landing shows S-units and SNR.
+8. **Explore.** Press **▶ 24 h** to watch the day go by. Try the grey line on 40 m and 80 m, add a sporadic-E cloud for 6 m, or raise Kp to see a storm.
+9. **Look closer.** Scroll to zoom, drag to pan, drag the globe's rim left or right to rotate it, and double-click to re-fit. Double-click the world map to enlarge it (double-click again to swap back); double-click the explanation panel beside it to swap that with the main view. Height × changes the vertical stretch; Unrolled view makes hops easy to count.
+10. **Save it.** Type a name under Saved setups and press **Save**. The program reopens with your last saved setup.
+**Tips:** White ray dots are the wave packets travelling. Rays fade as they lose signal. The white line in the shading is where the electron density equals your frequency (vertical reflection level). A ray that keeps bouncing high without touching the ground is ducting — real, but usually shorter-lived on the air than shown here.
+**Keyboard:** F1 opens this help, F2 opens Options; Esc closes them.
+@@ Sky wave | Fields & terminology
+## 2 · Fields and terminology
+### Fields in the sidebar
+=: Section titles
+:: Click a yellow section title (Station, Signal, Ionosphere …) to collapse or expand that section. The ▾ / ▸ arrow shows which. Which sections are collapsed is kept in your saved setups.
+=: Save as / Recall
+:: Name and store all current settings — station, signal, time, ionosphere, sporadic E, both optional F2 effects, chosen ionosonde, signal-strength inputs, units, view, display options, collapsed sidebar sections and whether the world map is enlarged — as a file in the settings folder beside the program; pick one and press Load (or double-click) to bring it back; 🗑 deletes it. The program opens with the setup saved last.
+=: Call
+:: Your call sign, shown on the station marker.
+=: Grid / QTH
+:: Your Maidenhead locator (e.g. EN82nm) or latitude,longitude.
+=: Beam az°
+:: Compass direction of the path, 0–359° from true north. The globe view is a slice through the Earth along this direction.
+=: Aim at
+:: A grid or lat,lon of a target station. Aim points the beam at it and shows bearing and distance; a magenta marker appears where it lies on the path.
+=: Map (beside Aim at)
+:: Turns the large center panel into a world map with country, US state, Canadian province and (zoomed in) US county outlines and names, overlaid with the Maidenhead grid. Scroll to zoom, click and hold to drag it around. Double-click a grid square to put it in “Aim at” and aim at it; the map then closes. Press Map again (or Esc) to close it without choosing. The square entered is the finest one drawn: 4 characters (FN42), or 6 (FN42ab) once zoomed in far enough to show subsquares.
+=: Band / Freq MHz
+:: Operating frequency. λ is the wavelength.
+=: Take-off°
+:: Elevation angle of the ray above the horizon as it leaves the antenna.
+=: Rays
+:: Fan: many take-off angles at one frequency (set From, To and Step). Single ray: just one. Every band: 160 m to 6 m at the chosen angle.
+=: Antenna … Use lobe
+:: Height of a horizontal dipole in feet; sets the take-off angle to its main lobe.
+=: Find best take-off angle
+:: Searches for the angle whose ray lands nearest the Aim-at target with the least loss.
+=: TX power, TX/RX ant dBi, Other loss
+:: Inputs to the signal-strength estimate. Use the antenna gain at the take-off angle you are studying. Other loss covers feedline, polarisation mismatch and a fading margin.
+=: Mode
+:: Sets the receiver bandwidth for the noise level and the copy thresholds (SSB, CW, FT8).
+=: RX noise
+:: Man-made noise at the receiving end: city, residential, rural or quiet rural.
+=: UTC / UTC time / ▶ 24 h
+:: Date and time used for the sun position, always in UTC. The slider moves through the day; Play steps 10 minutes at a time.
+=: Local
+:: The same moment on this PC's clock and time zone, and the sun time at your station (12:00 = sun at its highest). The top bar shows the PC time as well.
+=: Midday, Midnight, Dawn / Dusk grey line
+:: Jump to local solar noon, local midnight, sunrise or sunset at your station on the chosen date.
+=: Solar flux
+:: 10.7 cm solar flux index (SFI) — drives how strongly the layers are ionised.
+=: Kp index
+:: Geomagnetic disturbance, 0 (quiet) to 9 (severe storm).
+=: foF2 from
+:: Model: from the sun and solar flux. My values: type foF2 and MUF(3000)F2 measured near you. Live ionosonde: downloads current values; pick the station in the list.
+=: ⚙ Options (F2)
+:: The on/off switches: Sporadic-E cloud, F2 winter anomaly, post-sunset enhancement, animation, plasma-frequency shading and the sun. The lines under Ionosphere and Display in the side panel list which ones are on.
+=: Sporadic-E cloud
+:: Adds a thin, dense patch at about 105 km with the given foEs, centred the given distance along the path.
+=: F2 winter anomaly
+:: Optional, on by default. Makes daytime F2 denser in local winter and weaker in summer at mid-latitudes, as observed. The line under it shows the size of the effect at your station today.
+=: Post-sunset enhancement
+:: Optional, off by default, and independent of the winter anomaly. Lifts the F layer and holds foF2 up for a few hours after sunset — strong near the magnetic equator (TEP), mild at mid-latitudes. The line under it shows whether it is active at your station at the chosen time.
+=: Units
+:: Metric (km) or imperial (miles) for every distance and height.
+=: View
+:: Globe cross-section: the Earth sliced along your path (drag the rim to rotate). Unrolled: distance along the path versus height.
+=: Height ×
+:: Vertical exaggeration of the ionosphere in the globe view, so the thin layers are visible. The physics always uses true heights.
+=: World map (double-click)
+:: Double-click the world map to swap it with the globe/unrolled view, so the map fills the main area. Double-click it again, or the small view, to swap back.
+=: Explanation panel (double-click)
+:: Double-click the explanation panel (beside the world map) to swap it with the main view, so the ray details and tables get the big area. Double-click it again, or the small view, to swap back.
+=: Animate / Plasma-frequency shading / Re-fit view
+:: Moving wave packets on the rays; colouring of electron density; reset zoom, pan and rotation.
+=: Show the sun
+:: Draws the sun in the globe and unrolled views. Those views are a slice through the Earth along your beam, not a view from the sun, so the sun is drawn above the point on the slice where it is highest, with a dashed line down to that point. Your station is only in the middle of the daylit part when the beam points roughly east or west at local noon; aim north in winter and the station sits near the dark end, because the sun is lower toward the pole. If the sun is off the edge of a zoomed view an arrow points toward it.
+### Terminology
+=: Ionosphere
+:: The region about 60–1,000 km up where solar radiation knocks electrons loose; free electrons bend radio waves.
+=: D layer
+:: About 60–90 km, daytime only. Does not reflect HF but absorbs it, mostly on the low bands.
+=: E layer
+:: About 100–120 km. Strong by day, nearly gone at night. Can reflect lower HF frequencies at low angles.
+=: Sporadic E (Es)
+:: Thin, patchy, very dense clouds in the E region that can reflect 10 m and 6 m.
+=: F1 layer
+:: About 150–220 km, daytime only; merges into F2 at night.
+=: F2 layer
+:: About 250–400 km — the main layer for long-distance HF, present day and night.
+=: Plasma frequency (fp)
+:: Frequency set by the local electron density at each height: fp ≈ 9·√Ne Hz, with Ne in electrons per m³. A wave going straight up is reflected where fp equals its frequency (the white contour line).
+=: Vertical-incidence reflection level
+:: The height where fp equals your operating frequency, so a signal sent straight up is reflected there. It is drawn as the white contour line in the plasma-frequency shading. If your frequency is above the layer's highest fp (its critical frequency, e.g. foF2), there is no reflection level and a vertical signal passes through. At slant angles the secant law lets higher frequencies come back down, which is why the MUF is above foF2.
+=: Critical frequency (foE, foF1, foF2)
+:: The highest frequency a layer reflects at vertical incidence — its peak plasma frequency.
+=: hmF2
+:: Height of the F2 peak.
+=: MUF
+:: Maximum Usable Frequency — the highest frequency that returns to Earth for a given path or angle. Lower angles give a higher MUF.
+=: MUF(3000)F2 and M(3000)F2
+:: The MUF for a 3,000 km F2 hop; M(3000)F2 = MUF(3000)F2 ÷ foF2 (typically 2.8–3.4) and also indicates the layer height.
+=: LUF
+:: Lowest Usable Frequency — below it, absorption makes the signal too weak.
+=: Secant law
+:: A wave arriving obliquely is reflected by a layer whose critical frequency is only f·cos(i), so oblique paths can use frequencies well above foF2.
+=: Take-off (elevation) angle
+:: Angle above the horizon at which the wave leaves the antenna. Low angles go farther per hop.
+=: Hop / skip
+:: One trip up to the ionosphere and back down. The area between the station and the first landing that gets no sky-wave is the skip zone.
+=: NVIS
+:: Near-Vertical Incidence Skywave: high angles on low frequencies for regional coverage with no skip zone.
+=: Chordal hop / ducting
+:: A ray that skips between layers without touching the ground, usually caused by tilted layers near the grey line.
+=: Grey line / terminator
+:: The twilight band between day and night. The D layer is gone while F2 is still strong, so low-band DX is enhanced.
+=: Winter (seasonal) anomaly
+:: Mid-latitude daytime F2 is denser in winter than in summer, because of changes in the upper atmosphere's composition.
+=: Post-sunset / pre-reversal enhancement
+:: An evening uplift of the F layer, strongest near the magnetic equator, that keeps foF2 up after sunset and powers evening TEP openings.
+=: TEP
+:: Transequatorial propagation — long paths across the magnetic equator (e.g. USA–South America on 10 m/6 m) via the dense equatorial-anomaly crests, often in the evening.
+=: Magnetic latitude
+:: Latitude measured from the Earth's magnetic equator rather than the geographic one; equatorial ionospheric effects follow it.
+=: Solar zenith angle (χ)
+:: Angle of the sun from straight overhead: 0° overhead, 90° on the horizon.
+=: Sub-solar point
+:: The spot on Earth where the sun is directly overhead (☀ on the map).
+=: SFI / SSN
+:: 10.7 cm Solar Flux Index and sunspot number — measures of solar activity. Higher means a denser ionosphere and higher MUFs.
+=: Kp
+:: Planetary geomagnetic index. High Kp means storms, a depressed F2 and polar absorption.
+=: Ionosonde
+:: A vertical radar that measures the layers (foF2, hmF2, MUF) at one location.
+=: Control point
+:: The point under a hop's reflection; here, live stations are listed by distance from the point 1,000 km along your beam.
+=: Great circle
+:: The shortest path between two points on the globe — the path a beam heading follows.
+=: Maidenhead locator (grid square)
+:: Hams' location code: field (AA–RR), square (00–99), sub-square (aa–xx), extended square (00–99).
+=: dB, dBm, dBi
+:: Decibels (ratios); dBm is power relative to 1 milliwatt; dBi is antenna gain relative to an isotropic antenna (a dipole is 2.15 dBi).
+=: S-unit
+:: Signal-meter step: S9 = −73 dBm on HF, 6 dB per S-unit.
+=: SNR
+:: Signal-to-noise ratio — how far the signal is above the noise in the receiver's bandwidth.
+=: Absorption
+:: Energy lost as electrons collide with air molecules, mainly in the D and lower E regions. Worse at lower frequencies and by day.
+=: Free-space loss
+:: The weakening of a signal simply from spreading out over distance.
+@@ Sky wave | Calculations & sources
+## 1 · How the program calculates — and where the methods come from
+The program builds a model ionosphere along your great-circle path, traces radio rays through it step by step, and adds up the losses. Numbers in square brackets refer to the source list at the end of this section.
+### 1.1 Path geometry
+- **Station position** from the Maidenhead locator (4, 6 or 8 characters), using the centre of the square [14].
+- **Great-circle path** along the beam azimuth with the spherical-Earth “destination point” formula; bearing and distance to a target with the haversine formula. Earth radius 6,371 km.
+- The ionosphere is sampled every 0.5° of arc (about 56 km) all the way round the great circle, so conditions can change along the path.
+### 1.2 The sun: day, grey line and night
+- **Sun position** (declination and sub-solar longitude) from the low-precision solar formulas of the Astronomical Almanac [9], accurate to about 0.01°.
+- **Solar zenith angle** χ at every point: cos χ = sin φ sin δ + cos φ cos δ cos(λ − λsun).
+- **Day** χ < 84°, **grey line** 84°–96°, **night** χ > 96° (the colour of the ground ring).
+- **Sunlight at height**: a layer at height h stays sunlit until the sun is acos(R/(R+h)) below the horizon — about 8.7° at 75 km (D), 10.6° at 110 km (E) and 17.2° at 300 km (F2). This is why F2 stays charged after ground sunset while the D layer vanishes — the grey-line effect.
+### 1.3 Solar activity
+- Sunspot number R is derived from the 10.7 cm solar flux with the ITU-R relation F10.7 = 63.7 + 0.728 R + 0.00089 R² [6].
+- **Kp** above 3 lowers foF2 by 4 % per Kp step (8 % above 45° latitude); at Kp ≥ 4, auroral absorption is added poleward of 55°. These storm factors are simple rules of thumb, not a published model.
+### 1.4 The layers
+Each layer has a Chapman shape [2]: N = Nm·exp(½(1 − z − e^−z)), z = (h − hm)/H.
+|! Layer | Peak height / scale | Critical frequency used |
+| D | 82 km / 7 km | foD = (0.24 + 0.0009 R)·√cos χ′ + 0.012 MHz (daytime only; sets absorption) |
+| E | 110 km / 10 km | foE = 0.9·[(180 + 1.44 R)·cos χ′]^0.25 [3], with a 0.4 MHz night-time floor |
+| F1 | 195 km / 28 km | foF1 = (4.3 + 0.0105 R)·cos^0.2 χ′, only when the sun is well up |
+| F2 | hmF2 / 48 km below, 65 km above | foF2 = [2.3 + 0.018 R + (3.4 + 0.040 R)·g]·(1 − 0.28(lat/90)²) |
+| Es | 105 km / ±2.2 km | Your foEs, in a cloud about ±450 km wide centred where you put it |
+- χ′ is the zenith angle stretched so the layer goes dark at its own sunset (1.2). For F2, g = (cos χ′)^0.35 using the sun 1.5 h earlier, because F2 lags the sun.
+- **Peak height**: the model uses hmF2 = 1490 / M − 176 km with M = 2.85 + 0.45 g, a tuned day/night height climatology (about 275 km by day, 345 km at night) [4].
+- **From a measured MUF(3000)F2** (yours or the ionosonde's, when it gives no hmF2): M(3000)F2 = MUF(3000)F2 ÷ foF2, and hmF2 = 1490 / (M(3000)F2 + ΔM) − 176 km with ΔM = 0.18 / (y − 1.4) + 0.096·(R − 25)/150, y = foF2/foE (at least 1.8). This is Shimazaki's relation with the Bradley–Dudeney correction used in ITU-R P.533 [4][7]; without ΔM the height comes out about 20–30 km too high by day.
+- **High solar activity**: foF2 stops growing above R ≈ 160 (solar flux ≈ 200), so R is capped at 160 in the F2 formulas, as in ITU-R P.1239 and P.533 [3][7].
+- The D, E, F1 and F2 coefficients above are a simplified climatology tuned to typical mid-latitude values. They are not the International Reference Ionosphere [5]. The F2 winter anomaly and the post-sunset enhancement can be added as optional effects (1.4a).
+- **Your values / live data**: the whole model is scaled so foF2 matches your number, or the chosen ionosonde [11], at that place. MUF(3000)F2 ÷ foF2 gives M(3000)F2 and from it hmF2 (or the ionosonde's own hmF2 is used), and the height difference is applied along the path.
+- Layers are combined by adding D, E and Es, plus a smooth maximum of F1 and F2.
+### 1.4a Optional F2 effects (each can be switched on or off by itself)
+**F2 winter anomaly** (on by default). At mid-latitudes the daytime F2 layer is denser in local winter than in summer, even though the sun is lower. The cause is the summer-to-winter circulation of the upper atmosphere, which raises the ratio of atomic oxygen to molecular nitrogen over the winter hemisphere [15][16]. It is a regular, every-year pattern, strongest at high solar activity, and is well established in ionosonde records, so it can be modelled with reasonable confidence.
+- The daytime part of foF2 is multiplied by 1 + A·S·L, where
+- S = cos(2π(day − 355)/365.25) is +1 at mid-winter and −1 at mid-summer (sign flipped in the southern hemisphere);
+- L fades the effect in between 15° and 35° latitude and out between 62° and 75°;
+- A = 0.10 + 0.0025·R, capped at 0.45.
+- hmF2 is lowered by up to 15 km in winter and raised in summer.
+- Example — EN82 at noon, solar flux 150: December foF2 goes from 9.6 to 11.7 MHz and June from 10.9 to 8.4 MHz. At solar flux 70 the difference is small.
+- Night-time winter values, the semi-annual (equinox) variation and longitude differences are not included.
+**Post-sunset enhancement** (off by default). After sunset an eastward electric field lifts the F layer for an hour or two — the pre-reversal enhancement [17][18]. A higher layer recombines more slowly, so foF2 holds up longer into the evening. Near the magnetic equator this lifting is regular, strongest at the equinoxes and at high solar flux. It feeds the equatorial-anomaly crests about 15° either side of the magnetic equator and drives evening transequatorial propagation (TEP). At mid-latitudes evening enhancements also occur, but they vary from night to night and with longitude, so the model applies only a mild average tendency there. Treat this option as “typical behaviour”, not a forecast for a given night.
+- Hours after F-layer sunset, t, are found from the local solar time and the sunset hour at 300 km. The effect follows E = exp(−((t − 0.5)/1.5)²), so it peaks about half an hour after F-layer sunset and is gone about 3 hours later.
+- Magnetic latitude uses a tilted dipole with its north pole at about 80.8° N, 72.7° W [19].
+- Layer lift: hmF2 rises by E·(70·Q + 20·M) km, where Q is strongest at the magnetic equator and M covers mid-latitudes (25°–65° magnetic).
+- Density hold-up: foF2 × (1 + E·(0.30·C + 0.10·M)), where C peaks at the anomaly crests (about 15° magnetic).
+- Both are scaled by solar activity (0.5 + R/200, from 0.5 to 1.5) and by season (strongest at the equinoxes).
+- The daytime equatorial anomaly itself and evening spread-F are not modelled.
+### 1.4b How the “At station” foF2 is worked out
+The Explanation panel's **At station** line (and the foF2 chip in the top bar, rounded to 0.1 MHz) is the F2 critical frequency directly above your own locator, at the time on the time slider. It is the first sample of the path ionosphere (distance 0), so it is exactly the foF2 the rays start in. It is worked out in these steps:
+1. **Sunspot number**: R is solved from your Solar flux with F10.7 = 63.7 + 0.728 R + 0.00089 R² (1.3). For the F2 formulas R is capped at 160 (RF = min(R, 160)), because foF2 stops growing at very high solar activity (ITU-R P.1239, P.533) [3][7].
+2. **Lagged solar zenith angle**: χL is the sun's zenith angle at your station 1.5 hours before the chosen time, because F2 builds up and decays slowly.
+3. **Daylight factor**: χL is stretched so it reaches 90° when the sun sets at 300 km, not at the ground: χ′ = χL·90 / (90 + 17.2°). Then g = (cos χ′)^0.35, or g = 0 when the 300 km level is in darkness. g is 1 with the sun overhead and 0 at night.
+4. **Night part** (always there): 2.3 + 0.018 RF MHz.
+5. **Day part**: (3.4 + 0.040 RF)·g MHz, multiplied by the winter-anomaly factor 1 + A·S·L when that option is on (1.4a).
+6. **Latitude**: the sum is multiplied by 1 − 0.28·(latitude/90)², which lowers foF2 gently towards the poles.
+7. **Post-sunset enhancement** (if on): × (1 + E·(0.30·C + 0.10·M)), see 1.4a.
+8. **Geomagnetic storm**: when Kp is above 3, × (1 − 0.04·(Kp − 3)), or 0.08 per Kp step above 45° latitude, never below × 0.5.
+9. **Calibration**, set by foF2 from:
+- Model: nothing more; the result of steps 1–8 is shown.
+- My foF2 / MUF values: the model is scaled by your foF2 ÷ the model's foF2 at your locator, so “At station” equals the number you typed.
+- Live ionosonde: the scale factor is the ionosonde's foF2 ÷ the model's foF2 at the ionosonde, and that same factor is applied at your station. So “At station” equals the ionosonde value only if the ionosonde is at your location; otherwise it is the model's foF2 at your station × that ratio.
+The scale factor is limited to 0.25–3.5, so an obviously bad reading cannot distort the whole path.
+In short: **foF2 = [2.3 + 0.018 RF + (3.4 + 0.040 RF)·g·W]·(1 − 0.28(lat/90)²)·P·K·scale**, where W is the winter-anomaly factor, P the post-sunset factor and K the storm factor (each 1 when not in use).
+**Worked example** — EN82nm (42.5° N), solar flux 150 (R ≈ 105), Kp 2, winter anomaly on, 15 December, Model:
+- Local noon: χL = 68.8°, g = 0.80, winter factor 1.36. foF2 = [2.3 + 1.89 + (3.4 + 4.20)·0.80·1.36]·0.94 ≈ **11.7 MHz**.
+- Midnight: g = 0, so foF2 = (2.3 + 1.89)·0.94 ≈ **3.9 MHz**.
+The hmF2 shown next to it comes from the model's height (1.4), moved by the height calibration from a measured MUF(3000)F2 or hmF2 when available, and is kept between 220 and 520 km.
+### 1.5 Refraction
+- Plasma frequency fp² = 80.6·N (Hz², N in electrons/m³), i.e. fp ≈ 8.98·√N Hz.
+- Refractive index n² = 1 − fp²/f² — the Appleton–Hartree formula without the Earth's magnetic field or collisions [1][7]. Ordinary/extraordinary (o/x) splitting is therefore not shown.
+### 1.6 Ray tracing
+- Haselgrove's ray equations [8], in a 2-D Earth-centred plane: dx/dτ = p, dp/dτ = ½∇(n²), with |p| = n. They are integrated with 4th-order Runge–Kutta. Steps are 0.4–3.5 km inside the ionosphere (smallest near reflection and in Es) and 5–20 km in free space; gradients are found numerically from the model.
+- Because the ionosphere varies along the path, tilts are included automatically — this is what produces chordal hops and ducting.
+- At the ground the ray reflects like a mirror (Earth curvature included).
+- A ray stops when it lands for the last time, completes one trip round the Earth (40,030 km), climbs above 1,400 km (“into space”), is turned back behind the station, or has lost more than 150 dB (“absorbed”).
+### 1.7 Absorption
+- Collisional absorption [1]: κ = (e²/2ε₀mc)·Nν/(ω² + ν²)/n nepers per metre (× 8.686 for dB), summed along the ray between 55 and 170 km. Dividing by n adds the extra “deviative” absorption near the reflection point.
+- Electron collision frequency ν(h) = 1.18×10¹¹·e^−0.15 h per second (h in km) — an exponential profile with typical values, scaled so daytime absorption matches common experience (e.g. ≈ 10 dB per hop on 40 m at midday, a few dB on 20 m).
+- Each ground reflection costs a fixed 2 dB (average of land and sea).
+### 1.8 MUF, LUF and best angle
+- **Traced MUF** (button under the selected ray): the highest frequency whose first hop comes back to Earth at that take-off angle. Frequencies are tried downward from 60 MHz in 0.5 MHz steps, then refined.
+- **LUF**: the lowest frequency whose first hop loses no more than 20 dB to absorption.
+- **Secant-law MUF**: foF2 / cos i, with sin i = R·cos β / (R + hmF2) for take-off angle β [1][7].
+- **MUF(3000)F2** = foF2 × M(3000)F2 — the standard ionosonde quantity [6].
+- **Best take-off angle**: angles 1°–89° are traced in 1° steps and then refined in 0.1° steps. Angles above about 75° are NVIS (near-vertical incidence) paths: they come down within a few hundred km and only work below roughly foF2. Each landing is scored by miss distance + 15 km per dB of loss, and the lowest score wins (it must land within 600 km of the target).
+- **Dipole lobe angle**: sin ε = λ / (4h) for a horizontal half-wave dipole at height h over flat, perfect ground (image theory) [10].
+### 1.9 Signal strength
+- Received power (dBm) = transmitter power (dBm) + TX gain + RX gain − free-space loss − absorption − ground losses − other loss.
+- Free-space loss over the actual ray path length: 32.45 + 20 log f(MHz) + 20 log d(km) [12]. Ionospheric focusing and defocusing are not included.
+- S-meter: S9 = −73 dBm (50 µV into 50 Ω) and 6 dB per S-unit, as on HF [13].
+- Noise [7b]: man-made noise figure Fam = c − d·log f — city 76.8/27.7, residential 72.5/27.7, rural 67.2/27.7, quiet rural 53.6/28.6 — power-added to galactic noise 52 − 23·log f. Noise power = Fa + 10 log(bandwidth) − 174 dBm.
+- Copy ratings (signal-to-noise ratio in the mode's bandwidth): SSB 2.7 kHz — solid ≥ +10 dB, weak ≥ +3 dB; CW 500 Hz — ≥ +6 / ≥ 0 dB; FT8 2.5 kHz — ≥ −12 / ≥ −21 dB.
+### 1.10 What is not modelled
+- The Earth's magnetic field (o/x waves, polarisation fading, Faraday rotation); sideways (3-D) ray bending; scattering from irregularities, spread-F and TIDs; antenna patterns versus elevation; ionospheric focusing; land/sea differences in ground loss; detailed polar, equatorial and storm-time ionospheres; the daytime equatorial anomaly and spread-F; night-time and semi-annual seasonal variations. This is why ducted paths look cleaner and last longer here than on the air.
+### Sources
+1. K. Davies, Ionospheric Radio, IEE Electromagnetic Waves Series 31, Peter Peregrinus, 1990.
+2. S. Chapman, “The absorption and dissociative or ionizing effect of monochromatic radiation in an atmosphere on a rotating Earth”, Proc. Phys. Soc. 43, 26–45, 1931.
+3. E-layer critical-frequency relation as given in Davies [1]; see also ITU-R Rec. P.1239, ITU-R reference ionospheric characteristics.
+4. K. Shimazaki, “World-wide daily variations in the height of the maximum electron density of the ionospheric F2 layer”, J. Radio Res. Labs. Japan 2, 85–97, 1955; with the ΔM correction of P. A. Bradley & J. R. Dudeney, “A simple model of the vertical distribution of electron concentration in the ionosphere”, J. Atmos. Terr. Phys. 35, 2131–2146, 1973.
+5. D. Bilitza et al., International Reference Ionosphere (IRI), irimodel.org — the full empirical model, for comparison.
+6. ITU-R Rec. P.371, Choice of indices for long-term ionospheric predictions (sunspot number ↔ 10.7 cm flux); ITU-R Rec. P.1239 for M(3000)F2.
+7. ITU-R Rec. P.533, Method for the prediction of the performance of HF circuits (used by VOACAP-style predictions); [7b] ITU-R Rec. P.372, Radio noise.
+8. J. Haselgrove, “Ray theory and a new method for ray tracing”, Report of the Physical Society Conference on the Physics of the Ionosphere, London, 355–364, 1955; see also R. M. Jones & J. J. Stephenson, A versatile three-dimensional ray tracing computer program for radio waves in the ionosphere, OT Report 75-76, US Dept. of Commerce, 1975.
+9. US Naval Observatory / HM Nautical Almanac Office, The Astronomical Almanac, low-precision formulas for the Sun's coordinates.
+10. The ARRL Antenna Book, ARRL — horizontal antennas over ground and elevation angles.
+11. Live ionosonde data: prop.kc2g.com (KC2G), compiled from the Global Ionospheric Radio Observatory (GIRO, giro.uml.edu) Digisonde network. Solar flux and Kp: NOAA Space Weather Prediction Center (services.swpc.noaa.gov).
+12. ITU-R Rec. P.525, Calculation of free-space attenuation.
+13. IARU Region 1 Technical Recommendation R.1 (1981), S-meter calibration.
+14. Maidenhead Locator System (IARU, 1980). World map coastlines: Natural Earth (naturalearthdata.com), public domain.
+15. H. Rishbeth, I. C. F. Müller-Wodarg et al., “Annual and semiannual variations in the ionospheric F2-layer: II. Physical discussion”, Annales Geophysicae 18, 945–956, 2000.
+16. M. R. Torr & D. G. Torr, “The seasonal behaviour of the F2-layer of the ionosphere”, J. Atmos. Terr. Phys. 35, 2237–2251, 1973.
+17. B. G. Fejer, E. R. de Paula, S. A. González & R. F. Woodman, “Average vertical and zonal F region plasma drifts over Jicamarca”, J. Geophys. Res. 96(A8), 13901–13906, 1991.
+18. H. Rishbeth, “The equatorial F-layer: progress and puzzles”, Annales Geophysicae 18, 730–739, 2000.
+19. IAGA, International Geomagnetic Reference Field (IGRF) — position of the geomagnetic dipole pole.
+@@ Sky wave | Ionospheric ducting
+## 4 · Why do HF signals get trapped in the Ionosphere
+While HF signals ignore tropospheric ducts, they can be trapped much higher up—between 100 and 400 km—inside the ionosphere (specifically between the E and F layers).
+- **How it works:** Under certain conditions (often near the day/night terminator or across the geomagnetic equator), an HF signal enters the ionosphere at a shallow angle and gets trapped in an ionospheric duct (or propagates via chordal hops).
+- **The result:** Instead of bouncing back down to Earth every 1,000–3,000 km, the signal glides along the curve of the ionosphere for thousands of kilometers without touching the ground. To stations in the middle, the signal completely disappears (“skip zone”), only to drop back down to Earth thousands of miles away—or even travel all the way around the globe (long-path or round-the-world echo).
+**In this program:** a ray that keeps bouncing high without touching the ground is ducting. Try the grey line on 40 m and 80 m with a low take-off angle to see it.
+@@ Sky wave | About
+## 5 · About
+This program is theoretical, just as antenna modeling software is theoretical. Your mileage on any transmission may vary. The program was born out of a desire to better understand what was happening when the electrons left my antenna. All I can say is try entering data as best you can, and see if there is any truth in what you see. Being that I really didn't write the program, but only prompted Claude AI with what I was looking for with a few very minor tweaks, I do not make any claims of accuracy, or take claim to any copyright. This is purely open source, and free to the world (you get what you pay for). My personal experimenting so far shows that this is a reasonable approximation of what is happening in the ionosphere when the electrons leave the radiator. I hope you enjoy learning as much as I do. God Bless and 73, AD8MP.
+HF Propagation - AD8MP · source and downloads: github.com/AD8MP/HFProp
+@@ Ground wave | Getting started
+1. Type your Maidenhead grid square in **Station grid square** (4, 6 or 8 characters, e.g. EN82nm) and press Enter — or click anywhere on the map to move the station there.
+2. Pick a **Band**. The map recomputes in a second or two.
+3. Set **TX power**, **feedline loss**, both **antennas** and their **heights** to match your station and the station you want to reach.
+4. Leave **Ground constants** on Auto to use today's soil conditions, or choose a fixed ground type.
+5. Choose your **Noise site** and **Mode**. The red dashed line on the map shows how far that mode should work.
+6. Move the mouse over the map for a detailed reading at any point. Use **Expand map** (top-left of the map) to give the map the whole window; press it again to bring back the chart and data panels.
+The first calculation at a new location downloads soil, coastline and elevation data, which takes a few seconds. Changing band, power or antennas afterwards is fast. Your settings are remembered for next time.
+@@ Ground wave | Inputs
+=: Station grid square
+:: Your transmitter location as a Maidenhead locator. The centre of the square is used: a 6-character square is about 4.6 × 9 km at mid-latitudes, an 8-character one about 460 × 900 m.
+=: Band
+:: Amateur HF band; the calculation uses a frequency near the middle of the band (160 m = 1.9 MHz … 10 m = 28.5 MHz).
+=: TX power / Feedline loss
+:: Transmitter output in watts and the loss between the radio and the antenna in dB.
+=: TX / RX antenna
+:: Sets antenna efficiency compared with an ideal vertical over perfect ground. Ground wave is vertically polarised, so a horizontal dipole or beam is about 20 dB worse for ground wave than a vertical. A mobile whip loses more on the low bands. The receive antenna changes the S-meter reading but not the signal-to-noise ratio (noise drops by the same amount).
+=: TX / RX antenna height
+:: Height of the antenna above the ground directly under it, in metres.
+=: Station elevation
+:: Ground height above sea level at your station. Blank = taken from the online elevation model; type a number to override it (for example from a survey or GPS).
+=: Include hills
+:: On: uses the real terrain for effective antenna heights and hill blocking. Off: assumes smooth ground at sea level, useful for comparison.
+=: Ground constants
+:: Auto estimates the soil type from live soil moisture (and frost) and uses lake and sea outlines. A fixed choice applies that ground to all land; lakes and sea are still recognised.
+=: Noise site
+:: Man-made radio noise at the receiving end, from ITU-R P.372: city, residential, rural, quiet rural.
+=: Mode
+:: Sets bandwidth and the signal-to-noise ratio needed: SSB 2.7 kHz / +6 dB, CW 500 Hz / 0 dB, FT8 2.5 kHz reference / −20 dB.
+=: Map radius
+:: How far from the station to calculate (100–1000 km). Larger areas use coarser elevation data.
+=: Display
+:: Heat map (colour shading), Isolines (S-unit contour lines), or Both. Maidenhead grid lines can be turned on or off.
+@@ Ground wave | Reading the map
+- **Colours and contour lines** show the predicted S-meter reading at a receiver with your chosen RX antenna: blue = weak (S1), through green and yellow (S9), to red (S9+40 dB). Lines are drawn at each S-unit and every 10 dB over S9.
+- **Red dashed line**: the workable edge — inside it the signal-to-noise ratio is at least what the chosen mode needs at the chosen noise site.
+- **Red dot**: your station. Dotted circle: the computed radius.
+- **Hover readout**: S-meter reading; grid square, distance and bearing; received power (dBm), field strength (dBµV/m) and SNR (✓ = workable); how much of the path is land, lake or sea; and with terrain on, the ground elevation there, both effective antenna heights with their gains, and the hill loss.
+- **S-meter vs distance chart**: every band on uniform ground of the type at your station, with your power and antennas but no hills — a quick band-to-band comparison.
+- **Inputs pulled from the web**: the live soil, ground, elevation and noise values actually used.
+@@ Ground wave | How it calculates
+1. **Smooth-earth ground wave** (ITU-R P.368 method) for each ground type: the Sommerfeld-Norton flat-earth solution near the antenna, changing to the Bremmer/Fock residue series where the Earth's curvature matters. Reference: 300 mV/m at 1 km for 1 kW from a short vertical on perfect ground; effective Earth radius 8500 km.
+2. **Mixed paths**: each path is sampled from the station to the map point; where it crosses between land, lake and sea, Millington's method combines the sections.
+3. **Height gain**: each antenna's effective height is its height plus how far its ground stands above the average terrain 3–15 km around it. Gain follows Norton's height-gain formula and is largest on high bands over poor ground.
+4. **Hills**: the terrain profile along the path is checked for ridges rising above the straight ground line between the two ends; the extra loss uses the Bullington knife-edge method of ITU-R P.526.
+5. **Link budget**: field strength → received power for a vertical receiving antenna, plus antenna efficiency, minus feedline loss. S9 = −73 dBm, 6 dB per S-unit.
+6. **Noise**: man-made noise figure Fam from ITU-R P.372 for the chosen site and frequency, in the mode's bandwidth.
+@@ Ground wave | Definitions
+=: Ground wave
+:: Radio energy that travels along the Earth's surface, following its curve. Strongest on low frequencies over sea water; it fades quickly on high bands and over dry ground.
+=: Sky wave
+:: Energy reflected by the ionosphere. Not included here.
+=: S-unit
+:: S-meter step of 6 dB. S9 = −73 dBm (50 µV into 50 Ω) on HF; S1 = −121 dBm. Above S9 readings are given as S9+dB.
+=: dBm
+:: Power relative to 1 milliwatt; −73 dBm is S9.
+=: dBµV/m
+:: Field strength relative to 1 microvolt per metre; the value shown is for your TX power.
+=: SNR
+:: Signal-to-noise ratio in dB in the mode's bandwidth.
+=: Fam
+:: External noise figure (dB above thermal noise) from ITU-R P.372 for man-made noise.
+=: Maidenhead locator
+:: Amateur grid system: field (2 letters, 20°×10°), square (2 digits, 2°×1°), subsquare (2 letters, 5′×2.5′), extended square (2 digits).
+=: σ (conductivity)
+:: How well the ground conducts, in siemens per metre. Sea water ≈ 5 S/m; wet soil 0.01; dry soil 0.001 or less.
+=: εr (permittivity)
+:: Relative dielectric constant of the ground; water ≈ 70–80, dry ground 4–15.
+=: Effective height
+:: Antenna height above the mean surrounding terrain (3–15 km), never less than its height above local ground.
+=: Height gain
+:: Increase in ground-wave signal from raising an antenna; negligible over sea, large on high bands over poor ground.
+=: Knife-edge / hill loss
+:: Extra loss from terrain that blocks the path, treated as a single equivalent ridge (Bullington method).
+=: Millington's method
+:: Standard way to calculate ground wave over a path crossing different ground types, e.g. land then sea.
+=: Workable edge
+:: Contour where the SNR equals the mode's requirement at your noise site.
+@@ Ground wave | Limits
+- Ground wave only. At night on 160 m and 80 m (and often 40 m), sky wave usually dominates beyond about 100 km.
+- Ground conductivity is estimated from soil moisture — a rough method. If you know your local ground, choose it under Ground constants.
+- Height gain and hill loss are engineering approximations added to the smooth-earth model, not a full terrain solver. Expect trends, not exact values, in rugged terrain.
+- Elevation is about 1 km resolution over the map (about 60 m near the station); buildings, trees and local clutter are not included.
+- Real noise varies by hour, season and the neighbours' electronics.
+@@ Ground wave | Sources
+| Soil moisture, soil temperature, snow | [Open-Meteo](https://open-meteo.com/) forecast API, current hour |
+| Terrain elevation | [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (SRTM, USGS 3DEP, and others) |
+| Coastlines and lakes | [Natural Earth](https://www.naturalearthdata.com/) 1:50m (bundled copy used offline) |
+| Map tiles | Esri World Street Map; © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors |
+| Ground-wave method | [ITU-R P.368](https://www.itu.int/rec/R-REC-P.368/en) Ground-wave propagation curves |
+| Ground constants | [ITU-R P.527](https://www.itu.int/rec/R-REC-P.527/en) Electrical characteristics of the surface of the Earth |
+| Hill diffraction | [ITU-R P.526](https://www.itu.int/rec/R-REC-P.526/en) Propagation by diffraction |
+| Radio noise | [ITU-R P.372](https://www.itu.int/rec/R-REC-P.372/en) Radio noise |
+| Background | K. A. Norton (1936–37) and J. R. Wait (1962–1998) on ground-wave theory; G. Millington (1949) on mixed paths; K. Bullington (1947) on terrain diffraction. |
+| Software | Open Ham Radio Propagation: [Dear ImGui](https://github.com/ocornut/imgui), [GLFW](https://www.glfw.org/), stb_image, nlohmann/json, DejaVu fonts |
+@@ Line of sight | Instructions
+1. **Set Station A (your location).** Type a place name, a Maidenhead grid locator such as EM48sp, or a latitude and longitude such as 38.63, -90.2. Use a minus sign for south and west. You can also press **Map** and then click the map.
+2. **Set Station B (the destination)** the same way.
+3. **Enter each antenna's height above ground,** not above sea level. The program looks up the ground elevation itself. Choose feet or meters under Height units.
+4. **Enter the frequency in MHz,** or pick a band from the list. It sets the size of the Fresnel zone and the path loss figures.
+5. **Choose the refraction k-factor.** Leave it at 4/3 for normal conditions. Use 1.0 for a purely geometric path, or 2/3 to test a poor-conditions case.
+6. **Press Check path.** The result, the map and the terrain profile all update.
+### Working with the map
+- Drag the A or B marker to move a station. The path is checked again when you let go.
+- Use the layers button at the top right of the map to switch between topographic and street maps.
+- A grid locator puts the station at the center of that grid square. For an accurate result, use exact coordinates or place the station on the map.
+### Coverage shading
+- **Shade what each station can see** turns the shading on or off.
+- **Coverage range** sets how far out to check. Auto estimates it from the radio horizon.
+- **Detail** set to High gives sharper shading but takes longer.
+- **Shading opacity** sets how strongly the colors cover the map. Slide it left to see more of the map.
+The program needs an internet connection for maps, elevation data and place names. Your entries are remembered for next time.
+@@ Line of sight | Reading the results
+### Path result and path line
+- **Green:** the stations can see each other, and at least 60% of the first Fresnel zone is clear.
+- **Yellow:** there is line of sight, but terrain intrudes into the Fresnel zone. Expect some extra loss.
+- **Red:** terrain blocks the direct path. The red dot on the map marks the worst obstruction.
+### Coverage colors
+- **Green:** Station A has line of sight to this area.
+- **Yellow:** Station B has line of sight to this area.
+- **Blue:** both stations do, so it may suit a relay or repeater.
+Shading for each station assumes the antenna at the far end is as high as the other station's antenna. It checks line of sight only, not Fresnel clearance.
+### Terrain profile
+The chart below the map is a side view of the path from A to B. Terrain is raised to include the curve of the earth, so the radio beam can be drawn as a straight line. The shaded shape around the beam is the first Fresnel zone, and red dots mark ground that rises above the beam.
+### What the program does not include
+Buildings and trees are not in the elevation data, so allow extra clearance for them. A red result does not rule out a contact, because VHF and UHF signals can bend over hills, travel by tropospheric ducting or go through a repeater. Treat the results as a planning estimate.
+@@ Line of sight | Definitions
+=: Line of sight (LoS)
+:: A straight path between two antennas that terrain does not block.
+=: Antenna height above ground (AGL)
+:: The height of the antenna measured from the ground directly below it.
+=: Height above sea level
+:: Ground elevation plus antenna height above ground.
+=: Maidenhead grid locator
+:: A short code hams use for location, such as EM48sp. More characters mean a smaller square.
+=: Bearing
+:: The compass direction to aim an antenna, in degrees clockwise from true north. Correct for local declination if you use a magnetic compass.
+=: Refraction k-factor
+:: How much the atmosphere bends radio waves around the earth. The standard value of 4/3 makes the earth act as if it were one third larger, so radio reaches a little past the visual horizon.
+=: Earth curvature (bulge)
+:: How far the curve of the earth rises into the path. It is greatest at the midpoint and grows quickly with distance.
+=: Radio horizon
+:: How far an antenna can reach over smooth earth before the curve blocks it. The dashed circles on the map show it for each station.
+=: Minimum clearance
+:: The smallest gap between the beam and the ground along the path. A negative number means the ground is above the beam.
+=: First Fresnel zone
+:: The football-shaped space around the direct path that should be kept mostly clear. See the next section.
+=: Free-space path loss
+:: The signal lost to distance alone, in decibels, with nothing in the way.
+=: Knife-edge diffraction loss
+:: An estimate of the extra loss when a signal bends over the worst obstruction, treating it as one sharp ridge.
+=: Decibel (dB)
+:: A ratio used for signal gain and loss. Every 3 dB of loss halves the power, and 6 dB is about one S-unit.
+=: Simplex and repeater
+:: Simplex is direct contact between two stations on one frequency. A repeater receives a signal and retransmits it, usually from a high site, to extend range.
+@@ Line of sight | Fresnel zone
+In VHF radio propagation, the Fresnel zone (pronounced fruh-NELL) is an imaginary, 3D football-shaped (ellipsoidal) region of space surrounding the direct line-of-sight (LoS) path between a transmitting antenna and a receiving antenna.
+Even if you can visually see the other antenna with binoculars, obstacles inside this invisible ellipsoid—like hills, buildings, trees, or the curvature of the Earth—can diffract or reflect radio waves out of phase, causing destructive interference and severe signal loss.
+### Why It Matters Most at VHF
+Because VHF operates at relatively low frequencies (30 MHz to 300 MHz), its wavelengths are long (10 meters down to 1 meter). Lower frequencies have physically wider Fresnel zones than UHF or microwave links:
+- A 2-meter (146 MHz) VHF link requires far more vertical clearance above trees and terrain than a 5 GHz Wi-Fi link over the same distance.
+- **The 60% Rule:** For reliable, near-free-space propagation, at least 60% of the 1st Fresnel Zone must remain completely free of obstructions.
+### How to Calculate the 1st Fresnel Zone Radius
+The widest point of the Fresnel zone is at the exact midpoint of the path. You can calculate the maximum radius (r, in meters) at the midpoint using:
+r = 8.656 × √D / f
+- r = Radius of the 1st Fresnel zone at the midpoint (in meters)
+- D = Total distance between transmitter and receiver (in kilometers)
+- f = Frequency (in GHz — e.g., use 0.146 for 146 MHz)
+### Quick Reference for 2-Meter VHF (146 MHz)
+To see how big this clearance zone gets on a standard 2m FM simplex or repeater path:
+|! Path Distance (D) | Full 1st Fresnel Radius (r) | Required 60% Clearance |
+| 5 km (3.1 mi) | 50.6 m (166 ft) | 30.4 m (100 ft) |
+| 15 km (9.3 mi) | 87.7 m (288 ft) | 52.6 m (173 ft) |
+| 30 km (18.6 mi) | 124.0 m (407 ft) | 74.4 m (244 ft) |
+(Note: At longer distances—roughly beyond 15–20 km—you also have to factor in Earth curvature bulge, which eats into that vertical clearance at the midpoint.)
+### Key Practical Takeaways for VHF
+- **Visual LoS ≠ Radio LoS:** Grazing a hilltop or treeline cuts right into the 1st Fresnel zone, causing diffraction losses of 6 dB or more even when the visual path isn't blocked.
+- **Antenna Height is King:** Raising an antenna on a mast or operating from a slight elevation gain isn't just about clearing the horizon—it lifts the bottom half of the Fresnel ellipsoid out of ground clutter and foliage.
+- **Multipath Cancellation:** Reflections off flat water or metal roofs inside the 2nd Fresnel zone arrive 180° out of phase, causing deep signal fades ("picket-fencing") if antennas aren't positioned to avoid them.

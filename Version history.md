@@ -1,0 +1,14 @@
+# Open Ham Radio Propagation version history
+
+Rules (same as OpenLogBook): a new feature adds 1 to the middle number and resets the last; a fix or small change adds 1 to the last number.
+
+| Version | Date | Kind | Change |
+|---|---|---|---|
+| 1.0.0 | 2026-12-19 | Start | First program: HF Propagation (sky wave), HF Ground-wave map and Line of Sight combined and rewritten in C++ as one native Windows program, with built-in help |
+| 1.1.0 | 2026-12-19 | Feature | AM broadcast band: ground wave 530-1700 kHz, sky wave "AM bc" band |
+| 1.2.0 | 2026-12-19 | Feature | AM 10 kHz and AM 6 kHz receive modes in sky wave and ground wave |
+| 1.3.0 | 2026-12-19 | Feature | Saved setups on every tab |
+| 1.3.1 | 2026-12-19 | Small | Typed values are taken when you Tab or click out of a field, not only on Enter |
+| 1.4.0 | 2026-12-19 | Feature | Line of sight: conservative terrain sampling, Trees / buildings allowance, strict 60% Fresnel coverage option |
+| 1.4.1 | 2026-12-19 | Small | Trees / buildings starts at 30 ft |
+| 1.5.0 | 2026-12-19 | Feature | Splash screen at start-up |
