@@ -12,7 +12,7 @@ Open Ham Radio Propagation (OHRP) is a free amateur radio propagation program fo
 
 You need 64-bit Windows 10 or 11. There is nothing to install.
 
-1. Open the [latest release](https://github.com/AD8MP/OpenHamRadioPropagation/releases/latest) and download **OpenHamRadioPropagation-Windows.zip**.
+1. Download **[OpenHamRadioPropagation-Windows.zip](https://github.com/AD8MP/OpenHamRadioPropagation/raw/main/OpenHamRadioPropagation-Windows.zip)** (also listed in the files above).
 2. Unzip it into a folder of your own, such as `D:\Programs\AD8MP\OHRP` or `Documents\OHRP`. Don't use `Program Files`, because the program keeps its settings beside itself.
 3. Run `OHRP.exe`. It is a single file, with no DLLs to keep beside it.
 
@@ -53,7 +53,7 @@ The calculations were checked against AD8MP's earlier programs, which OHRP repla
 
 ## Change the program
 
-The source is C++17, using Dear ImGui with GLFW and OpenGL 3. Get it with **Code > Download ZIP** above, from **OpenHamRadioPropagation-Source.zip** in the release, or with:
+The source is C++17, using Dear ImGui with GLFW and OpenGL 3. Get it with **Code > Download ZIP** above, from **[OpenHamRadioPropagation-Source.zip](https://github.com/AD8MP/OpenHamRadioPropagation/raw/main/OpenHamRadioPropagation-Source.zip)**, or with:
 
 ```
 git clone https://github.com/AD8MP/OpenHamRadioPropagation.git
@@ -83,6 +83,8 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j
 
 | Folder or file | What it holds |
 |---|---|
+| `OpenHamRadioPropagation-Windows.zip` | The ready-to-run program for Windows |
+| `OpenHamRadioPropagation-Source.zip` | All the source in one download |
 | `src/core` | The propagation math, with no user interface: `skywave`, `groundwave`, `los`, `geo` |
 | `src/ui` | The three tabs, the map, downloads, saved setups, help and the splash screen |
 | `src/platform` | The only Windows- or Linux-specific code: internet downloads, folders, opening links |

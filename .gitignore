@@ -4,5 +4,4 @@ build*/
 .vs/
 *.user
 settings/
-OpenHamRadioPropagation-*.zip
 bin/
