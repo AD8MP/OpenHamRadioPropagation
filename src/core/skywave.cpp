@@ -103,21 +103,121 @@ static std::string ageTxt(TimeMs t) {
     return b;
 }
 
+BlendParams g_blend;
+
+// Solve A x = b (n x n, symmetric positive definite) by Gaussian elimination with pivoting.
+static bool solve(std::vector<double> A, std::vector<double>& b, int n) {
+    for (int c = 0; c < n; c++) {
+        int p = c;
+        for (int r = c + 1; r < n; r++) if (std::fabs(A[r * n + c]) > std::fabs(A[p * n + c])) p = r;
+        if (std::fabs(A[p * n + c]) < 1e-12) return false;
+        if (p != c) { for (int k = 0; k < n; k++) std::swap(A[c * n + k], A[p * n + k]); std::swap(b[c], b[p]); }
+        for (int r = c + 1; r < n; r++) {
+            double f = A[r * n + c] / A[c * n + c];
+            if (f == 0) continue;
+            for (int k = c; k < n; k++) A[r * n + k] -= f * A[c * n + k];
+            b[r] -= f * b[c];
+        }
+    }
+    for (int c = n - 1; c >= 0; c--) {
+        double v = b[c];
+        for (int k = c + 1; k < n; k++) v -= A[c * n + k] * b[k];
+        b[c] = v / A[c * n + c];
+    }
+    return true;
+}
+
+static double gcKm(double la1, double lo1, double la2, double lo2) {
+    double p1 = la1 * D2R, p2 = la2 * D2R, dl = (lo2 - lo1) * D2R;
+    double c = std::sin(p1) * std::sin(p2) + std::cos(p1) * std::cos(p2) * std::cos(dl);
+    return std::acos(clampd(c, -1, 1)) * RE_KM;
+}
+
+bool Blender::fit(const std::vector<BlendObs>& obs, const BlendParams& bp) {
+    obs_ = obs; L_ = bp.lengthKm; wF_.clear(); wH_.clear();
+    int n = (int)obs_.size();
+    if (n == 0) return false;
+    std::vector<double> K((size_t)n * n);
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < n; j++) {
+            double d = gcKm(obs_[i].lat, obs_[i].lon, obs_[j].lat, obs_[j].lon) / L_;
+            K[(size_t)i * n + j] = std::exp(-d * d) + (i == j ? std::pow(bp.sigmaMeas / bp.sigmaModel, 2) : 0);
+        }
+    wF_.resize(n); wH_.resize(n);
+    for (int i = 0; i < n; i++) { wF_[i] = obs_[i].lnr; wH_[i] = obs_[i].hasH ? obs_[i].dh : 0; }
+    if (!solve(K, wF_, n) || !solve(K, wH_, n)) { obs_.clear(); wF_.clear(); wH_.clear(); return false; }
+    return true;
+}
+void Blender::at(double lat, double lon, double& scale, double& dh, double* nearestKm) const {
+    double lf = 0, h = 0, nearest = 1e18;
+    for (size_t k = 0; k < obs_.size(); k++) {
+        double dk = gcKm(lat, lon, obs_[k].lat, obs_[k].lon);
+        if (dk < nearest) nearest = dk;
+        double c = std::exp(-std::pow(dk / L_, 2));
+        lf += c * wF_[k]; h += c * wH_[k];
+    }
+    scale = std::exp(lf); dh = clampd(h, -150, 220);
+    if (nearestKm) *nearestKm = nearest;
+}
+
+// Layer parameters at one place: simple formulas, or the maps for foF2 and M(3000)F2.
+struct MapCtx {
+    bool use = false; double year = 2000; iono::F2Maps maps;
+    void init(const IonoInputs& in, double R) {
+        year = iono::decimalYear(in.time);
+        use = in.maps != MapModel::Simple && iono::ccirReady() && iono::igrfReady();
+        if (use) maps.setTime(in.time, R, iono::ig12FromR12(R), in.maps == MapModel::CCIR ? iono::MapSet::CCIR : iono::MapSet::URSI);
+    }
+};
+static Raw rawAtCtx(const MapCtx& mc, const ModelOpts& mo, double lat, double lon, const SunPos& sun, const SunPos& sunLag, double R, double kp) {
+    Raw r = rawIono(mo, lat, lon, sun, sunLag, R, kp);
+    if (mc.use) {
+        iono::Mag m = iono::field(lat, lon, 300, mc.year);
+        auto o = mc.maps.at(lat, lon, m.modip);
+        double alat = std::fabs(lat);
+        double f2 = std::max(o.foF2, 0.5);
+        if (kp > 3) f2 *= std::max(0.5, 1 - (kp - 3) * (alat > 45 ? 0.08 : 0.04));
+        r.foF2 = f2;
+        r.hmF2 = iono::hmF2Bilitza(o.M3000, r.foE, f2, m.modip, R);
+    }
+    return r;
+}
+
+IonoPoint modelPoint(const IonoInputs& in, double lat, double lon) {
+    double R = ssnFromSfi(in.sfi);
+    SunPos sun = sunPos(in.time), sunLag = sunPos(in.time - (TimeMs)(1.5 * 3600e3));
+    ModelOpts mo{dayOfYear(in.time), in.winterAnomaly, in.postSunset, in.maps};
+    MapCtx mc; mc.init(in, R);
+    Raw r = rawAtCtx(mc, mo, lat, lon, sun, sunLag, R, in.kp);
+    return {r.foD, r.foE, r.foF1, r.foF2, r.hmF2, r.aur, 0, r.chi};
+}
+
 void Ionosphere::build(const IonoInputs& in) {
     R = ssnFromSfi(in.sfi);
     sun = sunPos(in.time);
     SunPos sunLag = sunPos(in.time - (TimeMs)(1.5 * 3600e3));
-    model = {dayOfYear(in.time), in.winterAnomaly, in.postSunset};
+    model = {dayOfYear(in.time), in.winterAnomaly, in.postSunset, in.maps};
     esOn = in.es;
+    const double year = iono::decimalYear(in.time);
+    fieldUsed = iono::igrfReady();
+    MapCtx mc; mc.init(in, R);
+    mapsUsed = mc.use;
+    auto rawAt = [&](double lat, double lon) { return rawAtCtx(mc, model, lat, lon, sun, sunLag, R, in.kp); };
     double scale = 1, hmOff = 0;
     auto calAt = [&](double lat, double lon, double fo, double hmv, double M, double foEm) {
-        Raw r = rawIono(model, lat, lon, sun, sunLag, R, in.kp);
+        Raw r = rawAt(lat, lon);
         if (fo > 0) scale = fo / r.foF2;
         if (!(hmv > 0) && M > 0 && fo > 0) hmv = hmF2FromM(M, fo, foEm > 0 ? foEm : r.foE, R);
         if (hmv > 0) hmOff = hmv - r.hmF2;
     };
+    // Live blend: optimal interpolation of ln(measured/model foF2) and the hmF2 difference.
+    std::vector<BlendObs> obs;
+    Blender blender;
+    blendCount = 0; blendNearestKm = 0;
+    const BlendParams bp = g_blend;
     char buf[256];
-    std::snprintf(buf, sizeof buf, "Model - sun position + solar flux %g (SSN~%ld)", in.sfi, std::lround(R));
+    std::snprintf(buf, sizeof buf, "%s - sun position + solar flux %g (SSN~%ld)",
+                  mapsUsed ? (in.maps == MapModel::CCIR ? "CCIR-67 maps" : "URSI-88 maps") : "Simple formulas", in.sfi, std::lround(R));
     calLabel = buf;
     if (in.src == FoF2Source::Manual && in.manualFoF2 > 0) {
         double muf = in.manualMUF;
@@ -126,6 +226,24 @@ void Ionosphere::build(const IonoInputs& in) {
         calLabel = buf;
         if (muf > 0) { std::snprintf(buf, sizeof buf, ", MUF(3000) %.1f MHz", muf); calLabel += buf; }
         calLabel += " at your station";
+    } else if (in.src == FoF2Source::Live && in.blend && !in.stations.empty()) {
+        for (const Ionosonde& st : in.stations) {
+            if (!(st.fof2 > 0)) continue;
+            if (st.cs >= 0 && st.cs < 25) continue;                       // low-confidence autoscaling
+            if (st.t > 0 && std::fabs((double)(in.time - st.t)) > bp.maxAgeH * 3600e3) continue;
+            Raw r = rawAt(st.lat, st.lon);
+            BlendObs o{st.lat, st.lon, std::log(clampd(st.fof2 / r.foF2, 0.25, 4.0)), 0, false};
+            double hmv = st.hmf2 > 0 ? st.hmf2 : NaN;
+            if (!(hmv > 0) && st.mufd > 0) hmv = hmF2FromM(st.mufd / st.fof2, st.fof2, st.foe > 0 ? st.foe : r.foE, R);
+            if (hmv > 0) { o.dh = clampd(hmv - r.hmF2, -150, 220); o.hasH = true; }
+            obs.push_back(o);
+        }
+        if (!blender.fit(obs, bp)) obs.clear();
+        blendCount = (int)obs.size();
+        std::snprintf(buf, sizeof buf, "Live: %d ionosondes blended into the %s", blendCount,
+                      mapsUsed ? (in.maps == MapModel::CCIR ? "CCIR-67 maps" : "URSI-88 maps") : "simple formulas");
+        calLabel = buf;
+        if (blendCount == 0) calLabel = "Live: no usable ionosonde readings for this time - using the model only.";
     } else if (in.src == FoF2Source::Live) {
         if (const Ionosonde* st = in.live) {
             calAt(st->lat, st->lon, st->fof2, st->hmf2 > 0 ? st->hmf2 : NaN, st->mufd > 0 ? st->mufd / st->fof2 : NaN, st->foe);
@@ -137,26 +255,48 @@ void Ionosphere::build(const IonoInputs& in) {
     }
     scale = clampd(scale, 0.25, 3.5); hmOff = clampd(hmOff, -150, 220);
     const int N = NTH + 1;
-    for (auto* v : {&foD, &foE, &foF1, &foF2, &hm, &aur, &es, &chi}) v->assign(N, 0.f);
+    for (auto* v : {&foD, &foE, &foF1, &foF2, &hm, &aur, &es, &chi, &fHal, &fHup, &fH300, &dip300, &modip300}) v->assign(N, 0.f);
+    double nearest = 1e18;
     for (int i = 0; i < N; i++) {
         double d = i * DTH * D2R * RE_KM;
         LatLon p = destPoint(in.tx.lat, in.tx.lon, in.az, d);
-        Raw r = rawIono(model, p.lat, p.lon, sun, sunLag, R, in.kp);
-        double f2 = r.foF2 * scale;
+        Raw r = rawAt(p.lat, p.lon);
+        double sc = scale, ho = hmOff;
+        if (!obs.empty()) { double nk; blender.at(p.lat, p.lon, sc, ho, &nk); nearest = std::min(nearest, nk); }
+        double f2 = r.foF2 * sc;
         double f1 = std::min(r.foF1, 0.92 * f2);
         double e = std::min(r.foE, 0.88 * f2);
         if (f1 < e * 1.08) f1 = 0;
         foD[i] = (float)r.foD; foE[i] = (float)e; foF1[i] = (float)f1; foF2[i] = (float)f2;
-        hm[i] = (float)clampd(r.hmF2 + hmOff, 220, 520); aur[i] = (float)r.aur; chi[i] = (float)r.chi;
+        hm[i] = (float)clampd(r.hmF2 + ho, 220, 520); aur[i] = (float)r.aur; chi[i] = (float)r.chi;
         if (in.es) {
             double dd = std::min(std::fabs(d - in.esAtKm), CIRC_KM - std::fabs(d - in.esAtKm));
             es[i] = (float)(in.foEs * std::exp(-std::pow(dd / 450, 2)));
         }
+        if (fieldUsed) {
+            iono::Mag m1 = iono::field(p.lat, p.lon, 100, year), m3 = iono::field(p.lat, p.lon, 300, year);
+            LatLon q = destPoint(in.tx.lat, in.tx.lon, in.az, d + 10);
+            double az = bearingDist(p, q).az * D2R;    // local direction of the path
+            double along = m1.X * std::cos(az) + m1.Y * std::sin(az);
+            double k = m1.F > 0 ? m1.fH / m1.F : 0;
+            fHal[i] = (float)(along * k); fHup[i] = (float)(-m1.Z * k);
+            fH300[i] = (float)m3.fH; dip300[i] = (float)m3.dip; modip300[i] = (float)m3.modip;
+        }
     }
+    blendNearestKm = obs.empty() ? 0 : nearest;
     valid = true;
     fpg.assign((size_t)NTH * NH, 0.f);
     for (int i = 0; i < NTH; i++)
         for (int j = 0; j < NH; j++) fpg[(size_t)i * NH + j] = (float)std::sqrt(fp2At(H0 + j * DH, i * DTH));
+}
+
+double Ionosphere::fLAt(double th, double kh, double kv) const {
+    if (!fieldUsed || fHal.empty()) return 0;
+    double t = th / DTH; t -= std::floor(t / NTH) * NTH;
+    int i = (int)t; if (i >= NTH) i = 0;
+    double w = t - i, a = 1 - w; int j = i + 1;
+    double bh = fHal[i] * a + fHal[j] * w, bv = fHup[i] * a + fHup[j] * w;
+    return std::fabs(bh * kh + bv * kv);
 }
 
 double Ionosphere::fp2At(double h, double th) const {
@@ -204,9 +344,11 @@ double Ionosphere::fpLookup(double a, double h) const {
 // collisional absorption, dB per km
 static const double NU_K = 0.65;
 static const double ABS_K = 8.686 * 5.31e-3 * 1e12 / 80.6;
-static double absorb(double h, double fp2, double f, double n) {
+// fL: longitudinal component of the electron gyrofrequency (ordinary wave,
+// quasi-longitudinal approximation: absorption goes as 1 / ((f + fL)^2 + (nu/2pi)^2)).
+static double absorb(double h, double fp2, double f, double n, double fL) {
     if (h < 55 || h > 170 || fp2 <= 0) return 0;
-    double nu = 1.816e11 * std::exp(-0.15 * h) * NU_K, w = 2 * PI * f * 1e6;
+    double nu = 1.816e11 * std::exp(-0.15 * h) * NU_K, w = 2 * PI * (f + fL) * 1e6;
     return ABS_K * fp2 * nu / (w * w + nu * nu) / std::max(n, 0.12);
 }
 
@@ -261,7 +403,14 @@ Ray traceRay(const Ionosphere& io, double el, double f, const TraceOpts& opt) {
         r = std::sqrt(x * x + y * y); h = r - RE_KM;
         double fpN = (h >= 55 && h <= 1400) ? io.fp2At(h, std::atan2(x, y) * R2D) : 0, n2 = 1 - fpN / f2;
         if (n2 > 1e-4) { double k = std::sqrt(n2) / std::sqrt(px * px + py * py); px *= k; py *= k; }
-        if (fpN > 0) loss += absorb(h, fpN, f, std::sqrt(std::max(n2, 0.0))) * seg;
+        if (fpN > 0 && h >= 55 && h <= 170) {
+            double fL = 0;
+            if (io.fieldUsed) {
+                double pn = std::sqrt(px * px + py * py), kh = (px * y - py * x) / (r * pn), kv = (px * x + py * y) / (r * pn);
+                fL = io.fLAt(std::atan2(x, y) * R2D, kh, kv);
+            }
+            loss += absorb(h, fpN, f, std::sqrt(std::max(n2, 0.0)), fL) * seg;
+        }
         double a = std::atan2(x, y), da = a - prevA;
         if (da > PI) da -= 2 * PI; if (da < -PI) da += 2 * PI;
         ang += da; prevA = a;

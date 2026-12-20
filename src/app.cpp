@@ -4,8 +4,11 @@
 #include "ui/common.h"
 #include "ui/fetch.h"
 #include "ui/maps.h"
+#include "core/ionomap.h"
 #include <GLFW/glfw3.h>
 #include <atomic>
+
+extern const unsigned char* ohrp_embedded(const char* name, size_t* size);
 
 namespace ohrp {
 
@@ -30,6 +33,11 @@ const std::string& settingsDir() {
 static std::string statePath() { return platform::joinPath(settingsDir(), "ohrp-state.json"); }
 
 App::App() {
+    {   // standard ionosphere maps and the magnetic field model
+        size_t n = 0;
+        if (const unsigned char* d = ohrp_embedded("ccir.bin", &n)) iono::loadCcir(d, n);
+        if (const unsigned char* d = ohrp_embedded("igrf14coeffs.txt", &n)) iono::loadIgrf((const char*)d, n);
+    }
     ui::initMaps();
     tabs_.push_back(makeSkyWaveTab());
     tabs_.push_back(makeGroundWaveTab());

@@ -156,6 +156,38 @@ int main(int argc, char** argv) {
         CHECK(disagree == 0);
         CHECK(visCount > 100);
     }
+    // ---- standard maps and IGRF-14 ----
+    {
+        auto rd = [](const char* name) {
+            std::string p = std::string(OHRP_SOURCE_DIR) + "/resources/data/" + name, out;
+            if (FILE* f = std::fopen(p.c_str(), "rb")) { char b[65536]; size_t n; while ((n = std::fread(b, 1, sizeof b, f)) > 0) out.append(b, n); std::fclose(f); }
+            return out;
+        };
+        std::string c = rd("ccir.bin"), g = rd("igrf14coeffs.txt");
+        CHECK(iono::loadCcir(c.data(), c.size()));
+        CHECK(iono::loadIgrf(g.data(), g.size()));
+        // IGRF: geodetic 40N 105W, 300 km, 2025.5; reference = numerical derivative of the IGRF-14 potential
+        iono::Mag m = iono::field(40, -105, 300, 2025.5);
+        CHECK(std::fabs(m.X - 17826.79) < 0.1);
+        CHECK(std::fabs(m.Y - 2199.27) < 0.1);
+        // URSI / CCIR maps against PyIRI 0.1.7 (June, 00 UT on the 15th, both solar levels)
+        iono::F2Maps M;
+        M.setTime(fromCivil(2024, 6, 15), 0, 0, iono::MapSet::CCIR);
+        auto o = M.at(40, -105, 52.46950607432123);
+        CHECK(std::fabs(o.foF2 - 5.107008950769085) < 0.001);
+        CHECK(std::fabs(o.M3000 - 3.169038228155423) < 0.001);
+        M.setTime(fromCivil(2024, 6, 15), 100, 100, iono::MapSet::CCIR);
+        o = M.at(0, -75, 18.283674135051236);
+        CHECK(std::fabs(o.foF2 - 9.529522039565204) < 0.001);
+        CHECK(std::fabs(o.M3000 - 2.63843614991186) < 0.001);
+        // the ray tracer still works with the maps and the field on
+        sky::IonoInputs in; in.tx = {42.3, -83.0}; in.az = 90; in.time = fromCivil(2024, 6, 15, 18); in.sfi = 150;
+        sky::Ionosphere io; io.build(in);
+        CHECK(io.mapsUsed && io.fieldUsed);
+        CHECK(io.foF2[0] > 3 && io.foF2[0] < 15);
+        sky::Ray r = sky::traceRay(io, 15, 7.15);
+        CHECK(!r.landings.empty());
+    }
     std::printf(fails ? "%d check(s) failed\n" : "all checks passed\n", fails);
     return fails ? 1 : 0;
 }

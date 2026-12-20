@@ -28,7 +28,9 @@ Close OHRP and replace `OHRP.exe` with the new one. Your settings and saved setu
 
 **Sky wave**
 - Rays are traced step by step through a D, E, F1 and F2 ionosphere that follows the real sun along your great-circle path: day, grey line and night.
-- foF2 comes from solar flux, your own values, or live ionosondes (KC2G / GIRO), with solar flux and Kp from NOAA.
+- foF2 and M(3000)F2 come from the international URSI-88 or CCIR-67 maps (the same coefficients as the IRI and ITU-R P.1239), with the earth's magnetic field from IGRF-14. OHRP's older simple formulas are still a choice.
+- Live mode blends the readings of every current ionosonde (KC2G / GIRO) into the maps, with solar flux and Kp from NOAA. Or type in your own foF2 and MUF.
+- The magnetic field also sets the absorption (ordinary wave) and shows the dip, gyrofrequency and extraordinary-wave foF2.
 - Choose a fan of take-off angles, one ray, or every band from AM broadcast to 6 m. Tools find the best take-off angle to a target grid, your dipole's real lobe angle, and the MUF and LUF.
 - Each hop shows its landing, the layer that reflected it, absorption, and the signal in S-units and SNR. Modes are SSB, CW, FT8, AM 10 kHz and AM 6 kHz.
 - Globe and unrolled views, a world map with the terminator, sporadic-E, and a 24-hour playback.
@@ -55,7 +57,7 @@ Close OHRP and replace `OHRP.exe` with the new one. Your settings and saved setu
 - Settings are remembered between runs.
 - Built-in help with every calculation and its sources.
 
-The calculations were checked against AD8MP's earlier programs, which OHRP replaces. Sky-wave rays agree to about 0.1%, and ground-wave field strength agrees exactly. The ground wave at AM broadcast frequencies matches the standard ITU-R P.368 curves.
+The calculations were checked against AD8MP's earlier programs, which OHRP replaces, and against other models and measurements. Against 12,299 hourly foF2 readings from 21 ionosondes (Nov-Dec 2026), the URSI-88 maps were within 20% for 67% of readings, and the live blend for 80% (92% where another ionosonde was within 1,000 km). Ground-wave field strength agrees with the NTIA/ITS LF/MF model to 0.16 dB on average. The help section **The Veracity of the OHRP** gives every result and source, and the test files are in `tests/validation`.
 
 ## Change the program
 

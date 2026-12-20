@@ -172,6 +172,8 @@ struct State {
     double pwr = 100, gt = 2.15, gr = 2.15, xloss = 6;
     std::string mode = "ssb", noise = "res", units = "metric";
     bool wa = true, pse = false;
+    std::string maps = "ursi";     // ursi / ccir / simple
+    bool blend = true;             // live: blend all stations
     std::string station;
     bool mapBig = false, infoBig = false;
     json collapsed = json::array();
@@ -190,7 +192,7 @@ static json stateToJson(const State& S) {
     if (S.hasTarget) o["target"] = {{"lat", S.target.lat}, {"lon", S.target.lon}, {"az", S.target.az}, {"dist", S.target.dist}, {"name", S.target.name}};
     else o["target"] = nullptr;
     o["pwr"] = S.pwr; o["gt"] = S.gt; o["gr"] = S.gr; o["xloss"] = S.xloss; o["mode"] = S.mode; o["noise"] = S.noise;
-    o["units"] = S.units; o["wa"] = S.wa; o["pse"] = S.pse; o["station"] = S.station; o["mapBig"] = S.mapBig;
+    o["units"] = S.units; o["wa"] = S.wa; o["pse"] = S.pse; o["maps"] = S.maps; o["blend"] = S.blend; o["station"] = S.station; o["mapBig"] = S.mapBig;
     o["infoBig"] = S.infoBig; o["collapsed"] = S.collapsed;
     return o;
 }
@@ -220,6 +222,8 @@ static void applyJson(State& S, const json& d) {
     }
     getIf(d, "pwr", S.pwr); getIf(d, "gt", S.gt); getIf(d, "gr", S.gr); getIf(d, "xloss", S.xloss); getIf(d, "mode", S.mode);
     getIf(d, "noise", S.noise); getIf(d, "units", S.units); getIf(d, "wa", S.wa); getIf(d, "pse", S.pse);
+    getIf(d, "maps", S.maps); getIf(d, "blend", S.blend);
+    if (S.maps != "ccir" && S.maps != "simple") S.maps = "ursi";
     getIf(d, "station", S.station); getIf(d, "mapBig", S.mapBig); getIf(d, "infoBig", S.infoBig);
     if (d.contains("collapsed") && d["collapsed"].is_array()) S.collapsed = d["collapsed"];
     if (auto ll = parseLocation(S.grid)) S.tx = *ll; else { S.grid = "EN82nm"; S.tx = *gridToLL("EN82nm"); }
@@ -422,6 +426,9 @@ IonoInputs SkyWaveTab::ionoInputs(const State& s, const Ionosonde* st) const {
     in.live = st;
     in.es = s.es; in.foEs = s.foEs; in.esAtKm = s.esAt;
     in.winterAnomaly = s.wa; in.postSunset = s.pse;
+    in.maps = s.maps == "ccir" ? MapModel::CCIR : s.maps == "simple" ? MapModel::Simple : MapModel::URSI;
+    in.blend = s.blend;
+    if (s.src == "live" && s.blend) in.stations = stations_;
     return in;
 }
 
@@ -1520,6 +1527,9 @@ void SkyWaveTab::drawOptions() {
             ImGui::SetNextItemWidth(100);
             if (ImGui::InputDouble(fmt("centred at (%s along the path)", UL()).c_str(), &v, 100, 500, "%.0f")) { S.esAt = clampd(fromU(v), 0, 25000); markStateDirty(); update(true, true); }
         }
+        bool simpleF = S.maps == "simple";
+        if (!simpleF) ui::wrappedMuted("The two effects below are part of the URSI / CCIR maps already, so these switches only apply when \"Model maps\" is set to the simple formulas.");
+        ImGui::BeginDisabled(!simpleF);
         if (ImGui::Checkbox("F2 winter anomaly", &S.wa)) { markStateDirty(); update(true, true); }
         ui::helpMarker("Daytime F2 is denser in local winter than in summer at mid-latitudes.");
         if (R && R->io) {
@@ -1540,6 +1550,7 @@ void SkyWaveTab::drawOptions() {
                 else ui::mutedText("On - not active at your station at this time (works in the hours after sunset).");
             } else ui::mutedText("Off - normal evening decay.");
         }
+        ImGui::EndDisabled();
         ui::sectionTitle("Display");
         if (ImGui::Checkbox("Animate wave packets", &S.anim)) markStateDirty();
         if (ImGui::Checkbox("Plasma-frequency shading", &S.shade)) markStateDirty();
@@ -1815,6 +1826,12 @@ void SkyWaveTab::drawSidebar() {
             ImGui::SameLine(); ImGui::Text("%s - solar zenith %.1f deg", rg == "day" ? "Daylight" : rg == "grey" ? "Grey line (twilight)" : "Night", P0.chi);
             ImGui::Text("foE %.2f%s - foF2 %.2f MHz - hmF2 %s", P0.foE, P0.foF1 > 0 ? fmt(" - foF1 %.2f", P0.foF1).c_str() : "", P0.foF2, Lf(P0.hm).c_str());
             ImGui::Text("MUF(3000)F2 about %.1f MHz - D-layer %s", muf3000, P0.foD > 0.15 ? "present (absorbing)" : "absent");
+            if (R->io->fieldUsed && !R->io->fH300.empty())
+            {
+                ImGui::Text("Magnetic field (IGRF-14, 300 km): dip %.1f deg", R->io->dip300[0]);
+                ImGui::Text("Gyrofrequency %.2f MHz", R->io->fH300[0]);
+                ImGui::Text("x-wave foF2 about %.2f MHz (foF2 + fH/2)", P0.foF2 + R->io->fH300[0] / 2);
+            }
             ImGui::EndChild();
             ImGui::PopStyleColor();
         }
@@ -1830,6 +1847,13 @@ void SkyWaveTab::drawSidebar() {
         float kp = (float)S.kp;
         ImGui::SetNextItemWidth(fw);
         if (ImGui::SliderFloat("##kp", &kp, 0, 9, "%.2f")) { S.kp = std::round(kp * 3) / 3; S.kp = std::round(S.kp * 100) / 100; all = true; }
+        ui::rowLabel("Model maps"); ImGui::SetNextItemWidth(fw);
+        {
+            const char* ms[] = {"URSI-88 (as IRI)", "CCIR-67 (as ITU-R P.1239)", "Simple formulas (older OHRP)"};
+            int mi = S.maps == "ccir" ? 1 : S.maps == "simple" ? 2 : 0;
+            if (ImGui::Combo("##maps", &mi, ms, 3)) { S.maps = mi == 1 ? "ccir" : mi == 2 ? "simple" : "ursi"; all = true; }
+            if (ImGui::IsItemHovered()) ImGui::SetTooltip("Where the monthly-median foF2 and M(3000)F2 come from. URSI-88 and CCIR-67 are the international\nnumerical maps used by IRI, ITU-R P.1239 and VOACAP. The simple formulas are OHRP's older own formulas.\nSee Help > The Veracity of the OHRP for how each compares.");
+        }
         ui::rowLabel("foF2 from"); ImGui::SetNextItemWidth(fw);
         const char* srcs[] = {"Model (sun position + solar flux)", "My foF2 / MUF values", "Live ionosonde (internet)"};
         int si = S.src == "manual" ? 1 : S.src == "live" ? 2 : 0;
@@ -1850,6 +1874,11 @@ void SkyWaveTab::drawSidebar() {
             ImGui::BeginDisabled(liveBusy_);
             if (ImGui::Button("Fetch live foF2, MUF, solar flux & Kp", ImVec2(-1, 0))) fetchLive();
             ImGui::EndDisabled();
+            if (ImGui::Checkbox("Blend all stations near the path", &S.blend)) all = true;
+            ui::helpMarker("On: every current ionosonde reading corrects the model around that station, fading out with distance\n(optimal interpolation, see Help). Off: only the station chosen below, applied to the whole path.");
+            if (S.blend && R && R->io && R->io->blendCount > 0)
+                ui::mutedText("%d stations blended - nearest is %s from the path.", R->io->blendCount, Lf(R->io->blendNearestKm).c_str());
+            ImGui::BeginDisabled(S.blend);
             ui::rowLabel("Ionosonde"); ImGui::SetNextItemWidth(fw);
             auto lab = [&](const Ionosonde& s) {
                 return fmt("%s - %s - foF2 %.1f%s - %s", s.name.c_str(), Lf(s.distKm).c_str(), s.fof2, s.mufd > 0 ? fmt(" - MUF %.1f", s.mufd).c_str() : "", ageTxt(s.t).c_str());
@@ -1861,12 +1890,13 @@ void SkyWaveTab::drawSidebar() {
                     }
                 ImGui::EndCombo();
             }
+            ImGui::EndDisabled();
             if (!liveTxt_.empty()) ui::wrappedMuted(liveTxt_.c_str());
         }
         std::string eff;
         if (S.es) eff += fmt("Sporadic-E (%g MHz)", S.foEs);
-        if (S.wa) eff += std::string(eff.empty() ? "" : ", ") + "F2 winter anomaly";
-        if (S.pse) eff += std::string(eff.empty() ? "" : ", ") + "post-sunset enhancement";
+        if (S.wa && S.maps == "simple") eff += std::string(eff.empty() ? "" : ", ") + "F2 winter anomaly";
+        if (S.pse && S.maps == "simple") eff += std::string(eff.empty() ? "" : ", ") + "post-sunset enhancement";
         ui::mutedText("Effects on: %s - change in Options (F2).", eff.empty() ? "none" : eff.c_str());
     }
 
@@ -1889,7 +1919,7 @@ void SkyWaveTab::drawSidebar() {
         if (ImGui::Button("Re-fit view", ImVec2(-1, 0))) fitView();
     }
     ImGui::Spacing();
-    ui::wrappedMuted("Physics: 2-D Haselgrove ray tracing (RK4) through a Chapman-layer D/E/F1/F2 ionosphere that varies with the real sun position along the great-circle path, refractive index n^2 = 1 - fp^2/f^2, collisional (D/E) absorption, ground reflection and Earth curvature. Rays stop after one trip around the world, on escape to space, or when absorbed. Live data: ionosondes via prop.kc2g.com (GIRO), solar flux and Kp from NOAA SWPC.");
+    ui::wrappedMuted("Physics: 2-D Haselgrove ray tracing (RK4) through a Chapman-layer D/E/F1/F2 ionosphere that varies with the real sun position along the great-circle path. foF2 and M(3000)F2 from the URSI-88 or CCIR-67 numerical maps (as in IRI and ITU-R P.1239) with modip from the IGRF-14 magnetic field, or from OHRP's simple formulas. Refractive index n^2 = 1 - fp^2/f^2 (ordinary wave), collisional (D/E) absorption with the longitudinal gyrofrequency, ground reflection and Earth curvature. Rays stop after one trip around the world, on escape to space, or when absorbed. Live data: ionosondes via prop.kc2g.com (GIRO), blended into the maps by optimal interpolation; solar flux and Kp from NOAA SWPC.");
 
     if (all) { syncBuffers(); markStateDirty(); update(true, true); }
     else if (rays) { markStateDirty(); update(false, true); }

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(OHRP VERSION 1.8.1 LANGUAGES C CXX)
+project(OHRP VERSION 1.9.0 LANGUAGES C CXX)
 
 # Open Ham Radio Propagation: sky wave, ground wave and line of sight in one
 # native program. Standard C++17; the only platform-specific code lives in
@@ -50,7 +50,7 @@ add_custom_command(
 
 # ---- core library: all the propagation math, no GUI, no OS calls ----
 add_library(ohrp_core STATIC
-  src/core/geo.cpp src/core/skywave.cpp src/core/groundwave.cpp src/core/los.cpp)
+  src/core/geo.cpp src/core/ionomap.cpp src/core/skywave.cpp src/core/groundwave.cpp src/core/los.cpp)
 target_include_directories(ohrp_core PUBLIC src third_party)
 
 # ---- the program ----
@@ -87,6 +87,7 @@ option(OHRP_TESTS "Build the core tests" ON)
 if(OHRP_TESTS)
   add_executable(ohrp_tests tests/core_tests.cpp)
   target_link_libraries(ohrp_tests PRIVATE ohrp_core)
+  target_compile_definitions(ohrp_tests PRIVATE OHRP_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
   enable_testing()
   add_test(NAME core COMMAND ohrp_tests)
 endif()

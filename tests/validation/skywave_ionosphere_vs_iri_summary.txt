@@ -1,0 +1,27 @@
+URSI-88 foF2 all                   n=14976 mean   +0.2% RMS   1.1% within20 100.0% mean|d| 0.03 MHz
+URSI-88 foF2 day                   n= 6450 mean   +0.1% RMS   0.6% within20 100.0% mean|d| 0.03 MHz
+URSI-88 foF2 grey                  n= 2076 mean   +0.1% RMS   0.8% within20 100.0% mean|d| 0.03 MHz
+URSI-88 foF2 night                 n= 6450 mean   +0.3% RMS   1.5% within20 100.0% mean|d| 0.04 MHz
+URSI-88 foF2 |lat|<25              n= 5760 mean   +0.2% RMS   1.1% within20 100.0% mean|d| 0.04 MHz
+URSI-88 foF2 25-55                 n= 6912 mean   +0.2% RMS   1.3% within20 100.0% mean|d| 0.04 MHz
+URSI-88 foF2 >55                   n= 2304 mean   +0.1% RMS   0.4% within20 100.0% mean|d| 0.01 MHz
+URSI-88 foE day                    n= 6450 mean   +7.9% RMS  10.9% within20  92.8% mean|d| 0.21 MHz
+URSI-88 hmF2                       mean -2.7 km RMS 11.2 km
+CCIR-67 foF2 all                   n=14976 mean   +0.8% RMS  13.2% within20  90.1% mean|d| 0.49 MHz
+CCIR-67 foF2 day                   n= 6450 mean   -0.9% RMS   7.0% within20  99.0% mean|d| 0.42 MHz
+CCIR-67 foF2 grey                  n= 2076 mean   -3.4% RMS  12.6% within20  88.0% mean|d| 0.57 MHz
+CCIR-67 foF2 night                 n= 6450 mean   +3.9% RMS  17.4% within20  81.8% mean|d| 0.53 MHz
+CCIR-67 foF2 |lat|<25              n= 5760 mean   +2.9% RMS  15.0% within20  86.8% mean|d| 0.62 MHz
+CCIR-67 foF2 25-55                 n= 6912 mean   -0.4% RMS  12.1% within20  91.9% mean|d| 0.42 MHz
+CCIR-67 foF2 >55                   n= 2304 mean   -0.7% RMS  11.1% within20  92.6% mean|d| 0.35 MHz
+CCIR-67 foE day                    n= 6450 mean   +7.9% RMS  10.9% within20  92.8% mean|d| 0.21 MHz
+CCIR-67 hmF2                       mean -3.4 km RMS 13.1 km
+Simple foF2 all                    n=14976 mean   -9.3% RMS  27.3% within20  55.7% mean|d| 1.38 MHz
+Simple foF2 day                    n= 6450 mean   -6.3% RMS  17.6% within20  74.3% mean|d| 1.18 MHz
+Simple foF2 grey                   n= 2076 mean   -8.9% RMS  27.7% within20  46.3% mean|d| 1.46 MHz
+Simple foF2 night                  n= 6450 mean  -12.5% RMS  34.2% within20  40.1% mean|d| 1.56 MHz
+Simple foF2 |lat|<25               n= 5760 mean  -22.2% RMS  31.3% within20  42.3% mean|d| 1.99 MHz
+Simple foF2 25-55                  n= 6912 mean   -4.7% RMS  24.9% within20  62.7% mean|d| 1.08 MHz
+Simple foF2 >55                    n= 2304 mean   +8.9% RMS  23.1% within20  68.3% mean|d| 0.78 MHz
+Simple foE day                     n= 6450 mean   +7.9% RMS  10.9% within20  92.8% mean|d| 0.21 MHz
+Simple hmF2                        mean +15.4 km RMS 51.1 km

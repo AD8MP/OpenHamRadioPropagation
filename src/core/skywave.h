@@ -1,8 +1,12 @@
 // Sky wave: HF ionospheric ray tracer (ported from HFProp by AD8MP).
 // 2-D Haselgrove ray equations (RK4) through a Chapman-layer D/E/F1/F2
 // ionosphere that varies along the great-circle path with the real sun.
+// foF2 and M(3000)F2 come from the URSI-88 or CCIR-67 maps (as in IRI and
+// ITU-R P.1239) or from OHRP's older simple formulas; the earth's magnetic
+// field (IGRF-14) gives modip for the maps and the gyrofrequency for absorption.
 #pragma once
 #include "core/geo.h"
+#include "core/ionomap.h"
 #include <array>
 #include <string>
 #include <vector>
@@ -20,6 +24,7 @@ struct Band { const char* name; double mhz; };
 extern const std::array<Band, 12> BANDS;
 
 enum class FoF2Source { Model, Manual, Live };
+enum class MapModel { URSI, CCIR, Simple };
 
 // A live ionosonde reading used to calibrate the model.
 struct Ionosonde {
@@ -39,13 +44,32 @@ struct IonoInputs {
     double manualFoF2 = 8.5;
     double manualMUF = 0;          // 0 = blank
     const Ionosonde* live = nullptr;
+    MapModel maps = MapModel::URSI;
+    bool blend = true;                 // live: blend every usable station near the path
+    std::vector<Ionosonde> stations;   // live: all stations (for blending)
     bool es = false; double foEs = 8, esAtKm = 900;
     bool winterAnomaly = true, postSunset = false;
 };
 
 struct IonoPoint { double foD, foE, foF1, foF2, hm, aur, es, chi; };
 
-struct ModelOpts { int doy = 1; bool wa = true, pse = false; };
+struct ModelOpts { int doy = 1; bool wa = true, pse = false; MapModel maps = MapModel::URSI; };
+
+// Optimal-interpolation settings for blending live ionosonde readings.
+struct BlendParams { double lengthKm = 1500, sigmaModel = 0.20, sigmaMeas = 0.05, maxAgeH = 3; };
+extern BlendParams g_blend;
+struct BlendObs { double lat, lon, lnr, dh; bool hasH; };   // lnr = ln(measured / model foF2)
+class Blender {
+public:
+    bool fit(const std::vector<BlendObs>& obs, const BlendParams& bp);
+    // foF2 factor and hmF2 offset (km) at a place; nearestKm = distance to the nearest station.
+    void at(double lat, double lon, double& scale, double& dh, double* nearestKm = nullptr) const;
+    size_t size() const { return obs_.size(); }
+private:
+    std::vector<BlendObs> obs_; std::vector<double> wF_, wH_; double L_ = 1500;
+};
+// Monthly-median model (no calibration) at one place, as the ionosphere uses it.
+IonoPoint modelPoint(const IonoInputs& in, double lat, double lon);
 
 double ssnFromSfi(double sfi);
 double hmF2FromM(double M, double foF2, double foE, double R);
@@ -66,6 +90,12 @@ public:
     double fpLookup(double aDeg, double h) const;  // from the drawing grid
     std::vector<float> foD, foE, foF1, foF2, hm, aur, es, chi;
     std::vector<float> fpg;                        // NTH x NH plasma frequency (MHz)
+    std::vector<float> fHal, fHup;                 // gyrofrequency at 100 km: along-path horizontal and upward parts (MHz)
+    std::vector<float> fH300, dip300, modip300;    // field at 300 km (MHz, deg, deg)
+    double fLAt(double thDeg, double kh, double kv) const;  // |longitudinal gyrofrequency| for a ray direction
+    bool mapsUsed = false, fieldUsed = false;
+    int blendCount = 0;                            // live stations used in the blend
+    double blendNearestKm = 0;
     SunPos sun;
     double R = 0;
     bool esOn = false;

@@ -2,8 +2,8 @@
 #include <winver.h>
 IDI_ICON1 ICON "ohrp.ico"
 1 VERSIONINFO
-FILEVERSION 1,8,1,0
-PRODUCTVERSION 1,8,1,0
+FILEVERSION 1,9,0,0
+PRODUCTVERSION 1,9,0,0
 FILEOS VOS_NT_WINDOWS32
 FILETYPE VFT_APP
 BEGIN
@@ -13,11 +13,11 @@ BEGIN
     BEGIN
       VALUE "CompanyName", "AD8MP"
       VALUE "FileDescription", "Open Ham Radio Propagation"
-      VALUE "FileVersion", "1.8.1"
+      VALUE "FileVersion", "1.9.0"
       VALUE "InternalName", "OHRP"
       VALUE "OriginalFilename", "OHRP.exe"
       VALUE "ProductName", "Open Ham Radio Propagation"
-      VALUE "ProductVersion", "1.8.1"
+      VALUE "ProductVersion", "1.9.0"
       VALUE "LegalCopyright", "Open source, free to the world"
     END
   END

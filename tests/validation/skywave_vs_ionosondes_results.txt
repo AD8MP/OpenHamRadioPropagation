@@ -1,0 +1,76 @@
+Model only (monthly median) vs measured foF2, 12299 hourly readings
+URSI-88 maps - all                           n= 12299  bias   +6.6%  RMS  26.3%  within 20%  67.4%
+URSI-88 maps - day                           n=  4311  bias   +7.1%  RMS  17.1%  within 20%  79.2%
+URSI-88 maps - grey line                     n=  1622  bias   +6.8%  RMS  18.5%  within 20%  75.5%
+URSI-88 maps - night                         n=  6366  bias   +6.2%  RMS  33.0%  within 20%  57.4%
+CCIR-67 maps - all                           n= 12299  bias   +8.1%  RMS  26.4%  within 20%  66.5%
+CCIR-67 maps - day                           n=  4311  bias   +7.4%  RMS  17.1%  within 20%  79.7%
+CCIR-67 maps - grey line                     n=  1622  bias   +8.0%  RMS  19.7%  within 20%  72.8%
+CCIR-67 maps - night                         n=  6366  bias   +8.6%  RMS  33.0%  within 20%  56.0%
+Simple formulas - all                        n= 12299  bias   -4.3%  RMS  41.2%  within 20%  52.9%
+Simple formulas - day                        n=  4311  bias   -4.3%  RMS  22.2%  within 20%  68.5%
+Simple formulas - grey line                  n=  1622  bias   +2.4%  RMS  32.6%  within 20%  50.4%
+Simple formulas - night                      n=  6366  bias   -6.0%  RMS  53.2%  within 20%  43.0%
+URSI-88 maps + blend, L= 500 km - all        n= 12299  bias   +5.9%  RMS  23.9%  within 20%  74.6%
+   nearest other station < 1000 km           n=  6787  bias   +2.9%  RMS  16.5%  within 20%  84.1%
+   nearest other station 1000-2000 km        n=  3151  bias  +10.0%  RMS  31.3%  within 20%  61.6%
+   nearest other station > 2000 km           n=  2361  bias   +9.6%  RMS  31.3%  within 20%  64.3%
+URSI-88 maps + blend, L=1000 km - all        n= 12299  bias   +5.1%  RMS  22.9%  within 20%  79.0%
+   nearest other station < 1000 km           n=  6787  bias   +1.6%  RMS  14.6%  within 20%  90.9%
+   nearest other station 1000-2000 km        n=  3151  bias   +9.4%  RMS  30.4%  within 20%  64.2%
+   nearest other station > 2000 km           n=  2361  bias   +9.6%  RMS  31.3%  within 20%  64.3%
+URSI-88 maps + blend, L=1500 km - all        n= 12299  bias   +4.3%  RMS  22.9%  within 20%  80.2%
+   nearest other station < 1000 km           n=  6787  bias   +1.2%  RMS  14.9%  within 20%  92.0%
+   nearest other station 1000-2000 km        n=  3151  bias   +7.3%  RMS  30.0%  within 20%  66.8%
+   nearest other station > 2000 km           n=  2361  bias   +9.5%  RMS  31.3%  within 20%  64.3%
+URSI-88 maps + nearest single station scale  n= 12299  bias   +0.4%  RMS  27.8%  within 20%  76.3%
+URSI-88 maps + blend, L=2000 km - all        n= 12299  bias   +3.7%  RMS  23.1%  within 20%  79.9%
+   nearest other station < 1000 km           n=  6787  bias   +0.9%  RMS  15.1%  within 20%  91.7%
+   nearest other station 1000-2000 km        n=  3151  bias   +5.9%  RMS  30.4%  within 20%  66.2%
+   nearest other station > 2000 km           n=  2361  bias   +9.4%  RMS  31.3%  within 20%  64.3%
+URSI-88 maps + blend, L=3000 km - all        n= 12299  bias   +3.1%  RMS  22.9%  within 20%  79.4%
+   nearest other station < 1000 km           n=  6787  bias   +0.3%  RMS  15.0%  within 20%  90.9%
+   nearest other station 1000-2000 km        n=  3151  bias   +5.3%  RMS  30.2%  within 20%  65.6%
+   nearest other station > 2000 km           n=  2361  bias   +8.4%  RMS  30.7%  within 20%  64.8%
+CCIR-67 maps + blend, L= 500 km - all        n= 12299  bias   +6.9%  RMS  23.7%  within 20%  74.2%
+   nearest other station < 1000 km           n=  6787  bias   +4.2%  RMS  16.4%  within 20%  83.7%
+   nearest other station 1000-2000 km        n=  3151  bias  +11.2%  RMS  31.9%  within 20%  61.3%
+   nearest other station > 2000 km           n=  2361  bias   +9.2%  RMS  29.3%  within 20%  64.0%
+CCIR-67 maps + blend, L=1000 km - all        n= 12299  bias   +5.4%  RMS  22.5%  within 20%  78.9%
+   nearest other station < 1000 km           n=  6787  bias   +2.0%  RMS  14.3%  within 20%  91.3%
+   nearest other station 1000-2000 km        n=  3151  bias  +10.3%  RMS  31.0%  within 20%  63.6%
+   nearest other station > 2000 km           n=  2361  bias   +9.2%  RMS  29.3%  within 20%  64.0%
+CCIR-67 maps + blend, L=1500 km - all        n= 12299  bias   +4.4%  RMS  22.4%  within 20%  79.9%
+   nearest other station < 1000 km           n=  6787  bias   +1.3%  RMS  14.5%  within 20%  92.3%
+   nearest other station 1000-2000 km        n=  3151  bias   +7.8%  RMS  30.3%  within 20%  65.0%
+   nearest other station > 2000 km           n=  2361  bias   +9.2%  RMS  29.4%  within 20%  64.1%
+CCIR-67 maps + nearest single station scale  n= 12299  bias   -0.2%  RMS  26.0%  within 20%  77.9%
+CCIR-67 maps + blend, L=2000 km - all        n= 12299  bias   +3.7%  RMS  22.5%  within 20%  79.7%
+   nearest other station < 1000 km           n=  6787  bias   +0.9%  RMS  14.7%  within 20%  92.0%
+   nearest other station 1000-2000 km        n=  3151  bias   +6.0%  RMS  30.4%  within 20%  65.2%
+   nearest other station > 2000 km           n=  2361  bias   +9.0%  RMS  29.4%  within 20%  63.6%
+CCIR-67 maps + blend, L=3000 km - all        n= 12299  bias   +2.9%  RMS  22.2%  within 20%  79.8%
+   nearest other station < 1000 km           n=  6787  bias   +0.3%  RMS  14.5%  within 20%  91.5%
+   nearest other station 1000-2000 km        n=  3151  bias   +4.5%  RMS  29.9%  within 20%  66.2%
+   nearest other station > 2000 km           n=  2361  bias   +8.2%  RMS  29.0%  within 20%  64.5%
+Simple formulas + blend, L= 500 km - all     n= 12299  bias   -4.7%  RMS  37.1%  within 20%  61.1%
+   nearest other station < 1000 km           n=  6787  bias   +0.1%  RMS  21.2%  within 20%  75.3%
+   nearest other station 1000-2000 km        n=  3151  bias  -11.4%  RMS  51.2%  within 20%  48.7%
+   nearest other station > 2000 km           n=  2361  bias   -8.9%  RMS  53.5%  within 20%  36.7%
+Simple formulas + blend, L=1000 km - all     n= 12299  bias   -4.2%  RMS  33.9%  within 20%  69.9%
+   nearest other station < 1000 km           n=  6787  bias   +0.4%  RMS  16.2%  within 20%  88.4%
+   nearest other station 1000-2000 km        n=  3151  bias  -10.0%  RMS  46.8%  within 20%  54.8%
+   nearest other station > 2000 km           n=  2361  bias   -8.9%  RMS  53.5%  within 20%  36.7%
+Simple formulas + blend, L=1500 km - all     n= 12299  bias   -3.4%  RMS  31.8%  within 20%  72.1%
+   nearest other station < 1000 km           n=  6787  bias   +0.5%  RMS  15.7%  within 20%  90.4%
+   nearest other station 1000-2000 km        n=  3151  bias   -7.6%  RMS  40.8%  within 20%  59.1%
+   nearest other station > 2000 km           n=  2361  bias   -8.6%  RMS  52.8%  within 20%  36.8%
+Simple formulas + nearest single station scale n= 12299  bias   +0.4%  RMS  40.4%  within 20%  69.2%
+Simple formulas + blend, L=2000 km - all     n= 12299  bias   -2.7%  RMS  30.3%  within 20%  73.0%
+   nearest other station < 1000 km           n=  6787  bias   +0.3%  RMS  15.4%  within 20%  90.7%
+   nearest other station 1000-2000 km        n=  3151  bias   -4.9%  RMS  37.3%  within 20%  61.6%
+   nearest other station > 2000 km           n=  2361  bias   -8.1%  RMS  51.5%  within 20%  37.2%
+Simple formulas + blend, L=3000 km - all     n= 12299  bias   -1.7%  RMS  29.1%  within 20%  73.3%
+   nearest other station < 1000 km           n=  6787  bias   +0.1%  RMS  15.1%  within 20%  90.5%
+   nearest other station 1000-2000 km        n=  3151  bias   -1.5%  RMS  35.3%  within 20%  61.6%
+   nearest other station > 2000 km           n=  2361  bias   -6.9%  RMS  49.3%  within 20%  39.5%

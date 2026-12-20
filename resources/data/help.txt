@@ -2,7 +2,7 @@
 ## 3 · How to use the program
 1. **Set your station.** Enter your call and grid square. Type a target grid in Aim at and press **Aim** to point the beam at it, or set Beam az° yourself.
 2. **Pick a time.** Press **Now**, type a UTC date and time, drag the time slider, or use the Midday, Midnight and Grey-line buttons. Watch the ground ring and map turn day, grey line or night.
-3. **Describe the ionosphere.** Set Solar flux and Kp, or press **Fetch live…** (choose Live ionosonde) to load today's foF2, MUF, solar flux and Kp from the internet. If you know foF2 and MUF(3000)F2 for your area, choose My values and type them in.
+3. **Describe the ionosphere.** Set Solar flux and Kp, or press **Fetch live…** (choose Live ionosonde) to load today's foF2, MUF, solar flux and Kp from the internet; with **Blend all stations near the path** on, every current ionosonde corrects the model around itself. If you know foF2 and MUF(3000)F2 for your area, choose My values and type them in. **Model maps** chooses where the monthly-median foF2 comes from (URSI-88 by default).
 4. **Choose frequency and rays.** Pick a band. Start with a **Fan** (for example 2° to 40°) to see which angles come back, skip or escape. Click any ray — on the picture or in the table — to select it.
 5. **Read the selected ray.** The results panel shows where each hop lands (distance and grid), which layer reflected it and at what height, the absorption, and the signal strength and copy rating at each landing. The map shows the landing points along your great circle.
 6. **Find the right angle or band.** Press **Find best take-off angle** to reach your target, **Use lobe** to try your dipole's real angle, **Trace MUF & LUF** to see the usable frequency window, or switch Rays to Every band to compare all bands at once.
@@ -55,8 +55,10 @@
 :: 10.7 cm solar flux index (SFI) — drives how strongly the layers are ionised.
 =: Kp index
 :: Geomagnetic disturbance, 0 (quiet) to 9 (severe storm).
+=: Model maps
+:: Where the model's monthly-median foF2 and M(3000)F2 come from. URSI-88 (default): the URSI coefficient maps, the default of the International Reference Ionosphere (IRI). CCIR-67: the CCIR maps of ITU-R P.1239, also used by VOACAP. Simple formulas: OHRP's older own formulas (1.4). See The Veracity of the OHRP for how each compared with measurements.
 =: foF2 from
-:: Model: from the sun and solar flux. My values: type foF2 and MUF(3000)F2 measured near you. Live ionosonde: downloads current values; pick the station in the list.
+:: Model: the chosen maps (or formulas) from the date, time and solar flux. My values: type foF2 and MUF(3000)F2 measured near you. Live ionosonde: downloads current values. With **Blend all stations near the path** on, every usable station corrects the model around itself (1.4c); with it off, pick one station in the list and its correction is applied to the whole path.
 =: ⚙ Options (F2)
 :: The on/off switches: Sporadic-E cloud, F2 winter anomaly, post-sunset enhancement, animation, plasma-frequency shading and the sun. The lines under Ionosphere and Display in the side panel list which ones are on.
 =: Sporadic-E cloud
@@ -165,7 +167,8 @@ The program builds a model ionosphere along your great-circle path, traces radio
 - **Day** χ < 84°, **grey line** 84°–96°, **night** χ > 96° (the colour of the ground ring).
 - **Sunlight at height**: a layer at height h stays sunlit until the sun is acos(R/(R+h)) below the horizon — about 8.7° at 75 km (D), 10.6° at 110 km (E) and 17.2° at 300 km (F2). This is why F2 stays charged after ground sunset while the D layer vanishes — the grey-line effect.
 ### 1.3 Solar activity
-- Sunspot number R is derived from the 10.7 cm solar flux with the ITU-R relation F10.7 = 63.7 + 0.728 R + 0.00089 R² [6].
+- Sunspot number R is derived from the 10.7 cm solar flux with the ITU-R relation F10.7 = 63.7 + 0.728 R + 0.00089 R² [6]. For the maps (1.4b) the ionosonde index IG12 is found from R with IG12 = −11.5634 + 1.5332 R − 0.0031 R², the relation used by PyIRI [21].
+- The maps are monthly medians for a 12-month smoothed index; OHRP uses the solar flux you enter (or the latest daily value from NOAA with Live) in its place.
 - **Kp** above 3 lowers foF2 by 4 % per Kp step (8 % above 45° latitude); at Kp ≥ 4, auroral absorption is added poleward of 55°. These storm factors are simple rules of thumb, not a published model.
 ### 1.4 The layers
 Each layer has a Chapman shape [2]: N = Nm·exp(½(1 − z − e^−z)), z = (h − hm)/H.
@@ -173,14 +176,14 @@ Each layer has a Chapman shape [2]: N = Nm·exp(½(1 − z − e^−z)), z = (h 
 | D | 82 km / 7 km | foD = (0.24 + 0.0009 R)·√cos χ′ + 0.012 MHz (daytime only; sets absorption) |
 | E | 110 km / 10 km | foE = 0.9·[(180 + 1.44 R)·cos χ′]^0.25 [3], with a 0.4 MHz night-time floor |
 | F1 | 195 km / 28 km | foF1 = (4.3 + 0.0105 R)·cos^0.2 χ′, only when the sun is well up |
-| F2 | hmF2 / 48 km below, 65 km above | foF2 = [2.3 + 0.018 R + (3.4 + 0.040 R)·g]·(1 − 0.28(lat/90)²) |
+| F2 | hmF2 / 48 km below, 65 km above | From the URSI-88 or CCIR-67 maps (1.4b), or with Simple formulas: foF2 = [2.3 + 0.018 R + (3.4 + 0.040 R)·g]·(1 − 0.28(lat/90)²) |
 | Es | 105 km / ±2.2 km | Your foEs, in a cloud about ±450 km wide centred where you put it |
 - χ′ is the zenith angle stretched so the layer goes dark at its own sunset (1.2). For F2, g = (cos χ′)^0.35 using the sun 1.5 h earlier, because F2 lags the sun.
-- **Peak height**: the model uses hmF2 = 1490 / M − 176 km with M = 2.85 + 0.45 g, a tuned day/night height climatology (about 275 km by day, 345 km at night) [4].
+- **Peak height**: with the maps, hmF2 comes from the map M(3000)F2 (1.4b). With Simple formulas, hmF2 = 1490 / M − 176 km with M = 2.85 + 0.45 g, a tuned day/night height climatology (about 275 km by day, 345 km at night) [4].
 - **From a measured MUF(3000)F2** (yours or the ionosonde's, when it gives no hmF2): M(3000)F2 = MUF(3000)F2 ÷ foF2, and hmF2 = 1490 / (M(3000)F2 + ΔM) − 176 km with ΔM = 0.18 / (y − 1.4) + 0.096·(R − 25)/150, y = foF2/foE (at least 1.8). This is Shimazaki's relation with the Bradley–Dudeney correction used in ITU-R P.533 [4][7]; without ΔM the height comes out about 20–30 km too high by day.
 - **High solar activity**: foF2 stops growing above R ≈ 160 (solar flux ≈ 200), so R is capped at 160 in the F2 formulas, as in ITU-R P.1239 and P.533 [3][7].
-- The D, E, F1 and F2 coefficients above are a simplified climatology tuned to typical mid-latitude values. They are not the International Reference Ionosphere [5]. The F2 winter anomaly and the post-sunset enhancement can be added as optional effects (1.4a).
-- **Your values / live data**: the whole model is scaled so foF2 matches your number, or the chosen ionosonde [11], at that place. MUF(3000)F2 ÷ foF2 gives M(3000)F2 and from it hmF2 (or the ionosonde's own hmF2 is used), and the height difference is applied along the path.
+- The D, E and F1 coefficients above, and the Simple F2 formula, are a simplified climatology tuned to typical mid-latitude values; they are not the International Reference Ionosphere [5]. With Simple formulas the F2 winter anomaly and the post-sunset enhancement can be added as optional effects (1.4a); the maps contain these effects already.
+- **Your values / live data**: see 1.4c, step 9.
 - Layers are combined by adding D, E and Es, plus a smooth maximum of F1 and F2.
 ### 1.4a Optional F2 effects (each can be switched on or off by itself)
 **F2 winter anomaly** (on by default). At mid-latitudes the daytime F2 layer is denser in local winter than in summer, even though the sun is lower. The cause is the summer-to-winter circulation of the upper atmosphere, which raises the ratio of atomic oxygen to molecular nitrogen over the winter hemisphere [15][16]. It is a regular, every-year pattern, strongest at high solar activity, and is well established in ionosonde records, so it can be modelled with reasonable confidence.
@@ -198,7 +201,17 @@ Each layer has a Chapman shape [2]: N = Nm·exp(½(1 − z − e^−z)), z = (h 
 - Density hold-up: foF2 × (1 + E·(0.30·C + 0.10·M)), where C peaks at the anomaly crests (about 15° magnetic).
 - Both are scaled by solar activity (0.5 + R/200, from 0.5 to 1.5) and by season (strongest at the equinoxes).
 - The daytime equatorial anomaly itself and evening spread-F are not modelled.
-### 1.4b How the “At station” foF2 is worked out
+### 1.4b foF2 and M(3000)F2 from the URSI and CCIR maps
+These are the numerical maps (Jones and Gallet's method [22]) adopted by the CCIR in 1967 [23] and the URSI coefficients of 1988 [24]. ITU-R P.1239 gives the CCIR set [3]; the IRI uses both, with URSI as its default for foF2 [5]. The coefficient files are the ones distributed with the IRI (here taken from PyIRI 0.1.7 [21]).
+- For each month there are two sets, for solar index 0 and 100. foF2 is interpolated (and extrapolated) linearly in IG12 and M(3000)F2 linearly in R, as in the IRI. The maps of neighbouring months are blended linearly between the 15th of each month.
+- Time of day: a Fourier series in universal time, up to 6 harmonics for foF2 (13 terms) and 4 for M(3000)F2 (9 terms).
+- Place: 76 (foF2) or 49 (M(3000)F2) functions of the modified dip latitude μ, the latitude φ and the longitude λ: sinᵏμ·cosʲφ·cos jλ and sinᵏμ·cosʲφ·sin jλ.
+- **Modified dip** μ = atan(I / √cos φ) (Rawer [25]), with the magnetic dip I at 300 km from the IGRF-14 field model [19] for the date.
+- **hmF2** = 1490 / (M(3000)F2 + ΔM) − 176 km, with ΔM = f1·f2 / (foF2/foE − f3) + f4 (Bilitza, Sheikh and Eyfrig 1979 [26], as in the IRI): f1 = 0.00232 R + 0.222, f2 = 1 − (R/150)·exp(−(μ/40)²), f3 = 1.2 − 0.0116·exp(R/41.84), f4 = 0.096 (R − 25)/150, with foF2/foE at least 1.7. foE is OHRP's own E-layer value (1.4).
+- The Kp storm reduction (1.3) is applied to the map foF2 as well.
+- Check: OHRP's map values equal PyIRI's for the same month, hour, place and modip to within 0.001 MHz (tests/core_tests.cpp).
+### 1.4c How the “At station” foF2 is worked out
+With **Model maps** set to URSI-88 or CCIR-67, steps 2 to 7 below are replaced by the map value (1.4b); steps 1, 8 and 9 still apply. The steps below describe the Simple formulas.
 The Explanation panel's **At station** line (and the foF2 chip in the top bar, rounded to 0.1 MHz) is the F2 critical frequency directly above your own locator, at the time on the time slider. It is the first sample of the path ionosphere (distance 0), so it is exactly the foF2 the rays start in. It is worked out in these steps:
 1. **Sunspot number**: R is solved from your Solar flux with F10.7 = 63.7 + 0.728 R + 0.00089 R² (1.3). For the F2 formulas R is capped at 160 (RF = min(R, 160)), because foF2 stops growing at very high solar activity (ITU-R P.1239, P.533) [3][7].
 2. **Lagged solar zenith angle**: χL is the sun's zenith angle at your station 1.5 hours before the chosen time, because F2 builds up and decays slowly.
@@ -211,8 +224,9 @@ The Explanation panel's **At station** line (and the foF2 chip in the top bar, r
 9. **Calibration**, set by foF2 from:
 - Model: nothing more; the result of steps 1–8 is shown.
 - My foF2 / MUF values: the model is scaled by your foF2 ÷ the model's foF2 at your locator, so “At station” equals the number you typed.
-- Live ionosonde: the scale factor is the ionosonde's foF2 ÷ the model's foF2 at the ionosonde, and that same factor is applied at your station. So “At station” equals the ionosonde value only if the ionosonde is at your location; otherwise it is the model's foF2 at your station × that ratio.
-The scale factor is limited to 0.25–3.5, so an obviously bad reading cannot distort the whole path.
+- Live ionosonde, **Blend all stations near the path** on (default): every station with a foF2 reading, an autoscaling confidence of at least 25 (when given) and a time within 3 hours of the chosen time is used. At each station the error of the model is d = ln(measured foF2 ÷ model foF2). These errors are spread over the map by optimal interpolation (simple kriging [27]) with a Gaussian correlation exp(−(distance/L)²), L = 1,500 km, a model error of 20% and a reading error of 5%. The correction at any point is foF2 × exp(Σ wᵢ·exp(−(dᵢ/L)²)), where the weights w solve (C + (0.05/0.20)²·I)·w = d over the stations. Near a station the model comes close to its reading; far from every station (several times L) the correction fades to nothing and the map value is left. hmF2 is corrected the same way with the difference between the station's hmF2 (or the height from its MUF(3000)F2) and the model's. L = 1,500 km gave the most readings within 20% in the test on The Veracity of the OHRP page.
+- Live ionosonde, blending off: the scale factor is the chosen ionosonde's foF2 ÷ the model's foF2 at the ionosonde, and that same factor is applied along the whole path. So “At station” equals the ionosonde value only if the ionosonde is at your location; otherwise it is the model's foF2 at your station × that ratio.
+The scale factor is limited to 0.25–3.5 (and each station's ratio in the blend to 0.25–4), so an obviously bad reading cannot distort the whole path.
 In short: **foF2 = [2.3 + 0.018 RF + (3.4 + 0.040 RF)·g·W]·(1 − 0.28(lat/90)²)·P·K·scale**, where W is the winter-anomaly factor, P the post-sunset factor and K the storm factor (each 1 when not in use).
 **Worked example** — EN82nm (42.5° N), solar flux 150 (R ≈ 105), Kp 2, winter anomaly on, 15 December, Model:
 - Local noon: χL = 68.8°, g = 0.80, winter factor 1.36. foF2 = [2.3 + 1.89 + (3.4 + 4.20)·0.80·1.36]·0.94 ≈ **11.7 MHz**.
@@ -220,14 +234,16 @@ In short: **foF2 = [2.3 + 0.018 RF + (3.4 + 0.040 RF)·g·W]·(1 − 0.28(lat/90
 The hmF2 shown next to it comes from the model's height (1.4), moved by the height calibration from a measured MUF(3000)F2 or hmF2 when available, and is kept between 220 and 520 km.
 ### 1.5 Refraction
 - Plasma frequency fp² = 80.6·N (Hz², N in electrons/m³), i.e. fp ≈ 8.98·√N Hz.
-- Refractive index n² = 1 − fp²/f² — the Appleton–Hartree formula without the Earth's magnetic field or collisions [1][7]. Ordinary/extraordinary (o/x) splitting is therefore not shown.
+- Refractive index n² = 1 − fp²/f² — the Appleton–Hartree formula without the magnetic-field and collision terms [1][7]. This is the ordinary wave at quasi-longitudinal propagation; the rays traced are ordinary-wave rays, and the extraordinary wave is not traced.
+- The Earth's magnetic field (IGRF-14 [19]) is used for modip in the maps (1.4b), for absorption (1.7), and for the line in the Time & sun panel that shows the dip, the gyrofrequency fH at 300 km and the approximate extraordinary-wave critical frequency fxF2 ≈ foF2 + fH/2 [1].
 ### 1.6 Ray tracing
 - Haselgrove's ray equations [8], in a 2-D Earth-centred plane: dx/dτ = p, dp/dτ = ½∇(n²), with |p| = n. They are integrated with 4th-order Runge–Kutta. Steps are 0.4–3.5 km inside the ionosphere (smallest near reflection and in Es) and 5–20 km in free space; gradients are found numerically from the model.
 - Because the ionosphere varies along the path, tilts are included automatically — this is what produces chordal hops and ducting.
 - At the ground the ray reflects like a mirror (Earth curvature included).
 - A ray stops when it lands for the last time, completes one trip round the Earth (40,030 km), climbs above 1,400 km (“into space”), is turned back behind the station, or has lost more than 150 dB (“absorbed”).
 ### 1.7 Absorption
-- Collisional absorption [1]: κ = (e²/2ε₀mc)·Nν/(ω² + ν²)/n nepers per metre (× 8.686 for dB), summed along the ray between 55 and 170 km. Dividing by n adds the extra “deviative” absorption near the reflection point.
+- Collisional absorption [1]: κ = (e²/2ε₀mc)·Nν/((ω + ωL)² + ν²)/n nepers per metre (× 8.686 for dB), summed along the ray between 55 and 170 km. Dividing by n adds the extra “deviative” absorption near the reflection point.
+- ωL = 2π·fL, where fL is the gyrofrequency component along the ray at that point (IGRF-14 at 100 km, using the ray's direction in the path plane). This is the ordinary wave in the quasi-longitudinal approximation [1]; ITU-R P.533 likewise uses (f + fL) in its absorption formula [7]. Example (EN82, mid-June, 17:30 UT, solar flux 150, 20° take-off, first hop): 80 m 22.7 → 19.0 dB, 40 m 13.0 → 11.9 dB, 20 m 4.2 → 4.0 dB without → with this term.
 - Electron collision frequency ν(h) = 1.18×10¹¹·e^−0.15 h per second (h in km) — an exponential profile with typical values, scaled so daytime absorption matches common experience (e.g. ≈ 10 dB per hop on 40 m at midday, a few dB on 20 m).
 - Each ground reflection costs a fixed 2 dB (average of land and sea).
 ### 1.8 MUF, LUF and best angle
@@ -244,7 +260,7 @@ The hmF2 shown next to it comes from the model's height (1.4), moved by the heig
 - Noise [7b]: man-made noise figure Fam = c − d·log f — city 76.8/27.7, residential 72.5/27.7, rural 67.2/27.7, quiet rural 53.6/28.6 — power-added to galactic noise 52 − 23·log f. Noise power = Fa + 10 log(bandwidth) − 174 dBm.
 - Copy ratings (signal-to-noise ratio in the mode's bandwidth): SSB 2.7 kHz — solid ≥ +10 dB, weak ≥ +3 dB; CW 500 Hz — ≥ +6 / ≥ 0 dB; FT8 2.5 kHz — ≥ −12 / ≥ −21 dB.
 ### 1.10 What is not modelled
-- The Earth's magnetic field (o/x waves, polarisation fading, Faraday rotation); sideways (3-D) ray bending; scattering from irregularities, spread-F and TIDs; antenna patterns versus elevation; ionospheric focusing; land/sea differences in ground loss; detailed polar, equatorial and storm-time ionospheres; the daytime equatorial anomaly and spread-F; night-time and semi-annual seasonal variations. This is why ducted paths look cleaner and last longer here than on the air.
+- The extraordinary wave as a separate ray, polarisation fading and Faraday rotation (the field is used only as described in 1.5 and 1.7); sideways (3-D) ray bending; scattering from irregularities, spread-F and TIDs; antenna patterns versus elevation; ionospheric focusing; land/sea differences in ground loss; detailed polar, equatorial and storm-time ionospheres; the daytime equatorial anomaly and spread-F; night-time and semi-annual seasonal variations. This is why ducted paths look cleaner and last longer here than on the air.
 ### Sources
 1. K. Davies, Ionospheric Radio, IEE Electromagnetic Waves Series 31, Peter Peregrinus, 1990.
 2. S. Chapman, “The absorption and dissociative or ionizing effect of monochromatic radiation in an atmosphere on a rotating Earth”, Proc. Phys. Soc. 43, 26–45, 1931.
@@ -264,7 +280,15 @@ The hmF2 shown next to it comes from the model's height (1.4), moved by the heig
 16. M. R. Torr & D. G. Torr, “The seasonal behaviour of the F2-layer of the ionosphere”, J. Atmos. Terr. Phys. 35, 2237–2251, 1973.
 17. B. G. Fejer, E. R. de Paula, S. A. González & R. F. Woodman, “Average vertical and zonal F region plasma drifts over Jicamarca”, J. Geophys. Res. 96(A8), 13901–13906, 1991.
 18. H. Rishbeth, “The equatorial F-layer: progress and puzzles”, Annales Geophysicae 18, 730–739, 2000.
-19. IAGA, International Geomagnetic Reference Field (IGRF) — position of the geomagnetic dipole pole.
+19. IAGA Division V, Working Group V-MOD, International Geomagnetic Reference Field, 14th generation (IGRF-14, 2024), coefficients igrf14coeffs.txt; ncei.noaa.gov/products/international-geomagnetic-reference-field. Also the position of the geomagnetic dipole pole used for magnetic latitude.
+20. prop.kc2g.com ionosonde history (for the measured comparison on The Veracity of the OHRP page).
+21. V. Forsythe et al., “PyIRI: Whole-globe approach to the International Reference Ionosphere modeling implemented in Python”, Space Weather 22, 2023; coefficient files and solar-index relations of PyIRI 0.1.7.
+22. W. B. Jones & R. M. Gallet, “Representation of diurnal and geographic variations of ionospheric data by numerical methods”, ITU Telecommunication Journal 29, 129–149, 1962.
+23. CCIR Report 340, Atlas of ionospheric characteristics, ITU, Geneva, 1967 (and later supplements).
+24. C. M. Rush, M. W. Fox, D. Bilitza, K. Davies, L. McNamara, F. Stewart & M. PoKempner, “Ionospheric mapping: an update of foF2 coefficients”, Telecommunication Journal 56, 179–182, 1989.
+25. K. Rawer, “Propagation of decameter waves (HF band)”, in Meteorological and Astronomical Influences on Radio Wave Propagation, Academic Press, 221–250, 1963.
+26. D. Bilitza, N. M. Sheikh & R. Eyfrig, “A global model for the height of the F2-peak using M3000 values from the CCIR numerical maps”, Telecommunication Journal 46, 549–553, 1979.
+27. L. S. Gandin, Objective Analysis of Meteorological Fields, Gidrometeoizdat, Leningrad, 1963 (English translation, Israel Program for Scientific Translations, 1965) — optimal interpolation.
 @@ Sky wave | Ionospheric ducting
 ## 4 · Why do HF signals get trapped in the Ionosphere
 While HF signals ignore tropospheric ducts, they can be trapped much higher up—between 100 and 400 km—inside the ionosphere (specifically between the E and F layers).
@@ -523,8 +547,9 @@ This section states what each calculation in OHRP is based on, what published so
 @@ The Veracity of the OHRP | Sky wave
 ## What OHRP's sky-wave calculation does
 - Rays are traced in two dimensions along the great circle with the Haselgrove ray equations (4th-order Runge-Kutta steps) through an electron-density profile built from Chapman layers for D, E, F1 and F2.
-- The layer critical frequencies come from OHRP's own empirical formulas driven by the sun's position and the smoothed sunspot number derived from the solar flux you enter. They are not the CCIR or URSI coefficient maps that ITU-R P.1239 and the International Reference Ionosphere (IRI) use. With **Live ionosonde** or **My values**, the F2 layer is scaled to the measured or entered foF2 (and hmF2 from M(3000)F2 by the Bradley and Dudeney method used in ITU-R P.533).
-- The refractive index has no geomagnetic field term. The ordinary and extraordinary waves are therefore not separated, and sideways (lateral) deviation of rays is not calculated.
+- foF2 and M(3000)F2 come from the URSI-88 coefficient maps (default) or the CCIR-67 maps, the sets used by the International Reference Ionosphere (IRI) and ITU-R P.1239, with the modified dip latitude from the IGRF-14 magnetic field model; hmF2 from M(3000)F2 by the Bilitza, Sheikh and Eyfrig (1979) formula used in the IRI. OHRP's older own formulas remain available as **Simple formulas**. The D, E and F1 layers come from OHRP's own formulas (foE from the solar zenith angle and sunspot number).
+- With **Live ionosonde** and **Blend all stations near the path**, the readings of all current ionosondes correct the maps by optimal interpolation (correlation length 1,500 km). With blending off, or with **My values**, the F2 layer is scaled along the whole path to one measured or entered foF2.
+- The refractive index has no geomagnetic field term, so the rays traced are ordinary-wave rays; the extraordinary wave is not traced, and sideways (lateral) deviation of rays is not calculated. The magnetic field is used in the absorption (ordinary wave, quasi-longitudinal: 1/(f + fL)²) and for the modip of the maps.
 - Absorption uses a collision-frequency profile with height; each ground reflection adds a fixed 2 dB; spreading loss is free-space loss over the traced path length. Noise uses the ITU-R P.372 man-made and galactic noise medians.
 - Sporadic E is included only when you switch it on and give foEs and its position. Spread F, polar-cap absorption, auroral and equatorial irregularities, and multipath fading are not modelled.
 ## Published facts about these effects
@@ -534,16 +559,35 @@ This section states what each calculation in OHRP is based on, what published so
 | Sporadic E | An Es layer can appear suddenly; attempts to correlate it with geomagnetic indices have had limited success. | AFRL Handbook of Geophysics (1985), ch. 10 |
 | The ITU-R HF method | ITU-R P.533 applies to 2-30 MHz; tests against ITU-R Data Bank D1 showed its accuracy comparable to more complex methods. It warns that equatorial evening predictions may be distorted by ionospheric instabilities it does not fully account for. P.533 gives no single error figure. | ITU-R P.533-12 |
 | Man-made noise | Median noise follows Fam = c - d log f. The upper decile is 10.6 dB above the median over time in residential areas (11.0 city, 9.2 rural), the lower decile 5.3 dB below (6.7 city, 4.6 rural), and the location decile is 5.8 dB (8.4 city, 6.8 rural). | ITU-R P.372-16, sec. 6.1.1, tables 1 and 2 |
+## Test: OHRP compared with measured foF2 from ionosondes
+OHRP's foF2 was compared with 12,299 hourly foF2 readings from 21 ionosondes, 20 November to 20 December 2026 (prop.kc2g.com history; readings within 15 minutes of the hour with an autoscaling confidence of at least 25). The solar flux was the NOAA SWPC daily noon value; Kp was set to 2. Stations: Athens, Boa Vista, Cachoeira Paulista, Campo Grande, Dourbes, Fairford, Gakona, Gibilmanna, Grahamstown, Guam, Hermanus, Idaho National Lab, Juliusruh, Millstone Hill, Nicosia, Pruhonice, Rome, Roquetes, Sao Luis, Sopron and Tromso. Errors are model ÷ measured; the RMS is of the logarithm, shown as a percentage.
+| Model (no live data) | Readings | Bias | RMS | Within 20% |
+| URSI-88 maps, all | 12,299 | +6.6% | 26.3% | 67.4% |
+| URSI-88 maps, day | 4,311 | +7.1% | 17.1% | 79.2% |
+| URSI-88 maps, grey line | 1,622 | +6.8% | 18.5% | 75.5% |
+| URSI-88 maps, night | 6,366 | +6.2% | 33.0% | 57.4% |
+| CCIR-67 maps, all | 12,299 | +8.1% | 26.4% | 66.5% |
+| Simple formulas, all | 12,299 | -4.3% | 41.2% | 52.9% |
+| Simple formulas, day | 4,311 | -4.3% | 22.2% | 68.5% |
+| Simple formulas, night | 6,366 | -6.0% | 53.2% | 43.0% |
+The live blend was tested by leaving each station out in turn and predicting its reading from the other stations' readings at the same hour (URSI-88 maps as background):
+| Live method | Bias | RMS | Within 20% |
+| Blend, all readings | +4.3% | 22.9% | 80.2% |
+| Blend, nearest other station under 1,000 km (6,787 readings) | +1.2% | 14.9% | 92.0% |
+| Blend, nearest other station 1,000-2,000 km (3,151) | +7.3% | 30.0% | 66.8% |
+| Blend, nearest other station over 2,000 km (2,361) | +9.5% | 31.3% | 64.3% |
+| One nearest station's ratio applied everywhere (blending off) | +0.4% | 27.8% | 76.3% |
+- Correlation lengths of 500, 1,000, 1,500, 2,000 and 3,000 km gave 74.6%, 79.0%, 80.2%, 79.9% and 79.4% of readings within 20%; 1,500 km is used.
+- The readings are mostly from Europe and the northern winter; other regions and seasons were not tested. The measured values include the ionosondes' own scaling errors. Files: tests/validation/skywave_vs_ionosondes.cpp, fetch_ionosondes.py and skywave_vs_ionosondes_results.txt.
 ## Test: OHRP's ionosphere compared with the IRI
-OHRP's model foF2 was compared with the IRI monthly median foF2 (PyIRI 0.1.7, URSI coefficients) at 14,976 points: latitudes 60 S to 60 N every 10 degrees, longitudes every 30 degrees, every 2 hours UT, on the 15th of March, June, September and December, at solar flux 70 and 150, Kp 2.
-| Points | Mean difference (OHRP minus IRI) | RMS difference | Points within 20% |
-| All | -9.3% | 27.3% | 56% |
-| Day (sun zenith angle under 84 degrees) | -6.3% | 17.6% | 74% |
-| Night (over 96 degrees) | -12.5% | 34.2% | 40% |
-| Low latitudes (0-20 degrees) | -22.2% | 31.3% | 42% |
-| Mid latitudes (20-50 degrees) | -4.7% | 24.9% | 63% |
-| High latitudes (50-60 degrees) | +8.9% | 23.1% | 68% |
-The mean absolute difference was 1.38 MHz. In daytime OHRP's foE was 7.8% higher than the IRI on average (RMS 10.8%), and OHRP's hmF2 was 15 km higher on average (RMS 51 km). The IRI is itself a monthly median model, so this test compares two models, not OHRP with measurements. With **Live ionosonde** or **My values**, OHRP's F2 layer is scaled to the measured value and this model difference does not apply near that ionosonde.
+OHRP's model foF2 was compared with the IRI monthly median foF2 (PyIRI 0.1.7, URSI coefficients) at 14,976 points: latitudes 60 S to 60 N every 10 degrees, longitudes every 30 degrees, every 2 hours UT, on the 15th of March, June, September and December, at solar flux 70 and 150, Kp 2. Differences are OHRP ÷ IRI − 1.
+| OHRP model | Mean difference | RMS difference | Within 20% | Mean absolute difference |
+| URSI-88 maps | +0.2% | 1.1% | 100% | 0.03 MHz |
+| CCIR-67 maps | +0.8% | 13.2% | 90.1% | 0.49 MHz |
+| Simple formulas | -9.3% | 27.3% | 55.7% | 1.38 MHz |
+- URSI-88 against the IRI uses the same coefficients; the small difference comes from the magnetic field (IGRF-14 here, IGRF-13 in PyIRI 0.1.7) and the solar index used for M(3000)F2. hmF2: URSI-88 mean -2.7 km (RMS 11.2 km), CCIR-67 -3.4 km (RMS 13.1 km), Simple +15.4 km (RMS 51.1 km). Daytime foE (the same in all three): +7.9%, RMS 10.9%.
+- Simple formulas by region: low latitudes (under 25 degrees) -22.2% (RMS 31.3%), mid latitudes -4.7% (RMS 24.9%), high latitudes (over 55 degrees) +8.9% (RMS 23.1%).
+- The IRI is itself a monthly median model, so this test compares models; the ionosonde test above compares with measurements.
 @@ The Veracity of the OHRP | Ground wave
 ## What OHRP's ground-wave calculation does
 - Smooth-earth ground-wave field strength for a 1 kW short vertical monopole, the reference used by ITU-R P.368: the Sommerfeld-Norton flat-earth solution near the antenna and the Bremmer residue series (with Fock functions) beyond, with an effective earth radius of 8,500 km (4/3 of the real radius).
@@ -593,10 +637,13 @@ The line-of-sight verdict and coverage, and the ground-wave terrain, depend on t
 | Port check against HFProp (sky wave) | Ray results agree to about 0.1%. |
 | Port check against HFGroundwave (ground wave) | Field strength agrees to within 3 x 10^-13 dB. |
 | Ground wave against the NTIA/ITS LF/MF model | 131 cases above -20 dB(uV/m): mean absolute difference 0.16 dB, largest 1.13 dB. File: tests/validation/groundwave_vs_ntia_lfmf.csv |
-| Sky-wave ionosphere against the IRI (PyIRI 0.1.7, URSI) | 14,976 points: foF2 mean difference -9.3%, RMS 27.3% (day RMS 17.6%, night RMS 34.2%). File: tests/validation/skywave_ionosphere_vs_iri.csv |
+| Sky-wave foF2 against 12,299 measured ionosonde readings (21 stations, 20 Nov - 20 Dec 2026) | URSI-88 maps: RMS 26.3%, 67.4% within 20%. Simple formulas: RMS 41.2%, 52.9% within 20%. Live blend (station left out): RMS 22.9%, 80.2% within 20%; 92.0% within 20% where another station is within 1,000 km. File: tests/validation/skywave_vs_ionosondes_results.txt |
+| Sky-wave ionosphere against the IRI (PyIRI 0.1.7, URSI) | 14,976 points, foF2 RMS difference: URSI-88 1.1%, CCIR-67 13.2%, Simple 27.3%. File: tests/validation/skywave_ionosphere_vs_iri.csv |
+| URSI / CCIR map evaluation against PyIRI | Same month, hour, place and modip: within 0.001 MHz (built-in test). |
+| IGRF-14 field | Within 0.1 nT of the numerical derivative of the IGRF-14 potential (built-in test). |
 | Line-of-sight coverage against the path check | Built-in test (ohrp_tests): on 40 random terrain profiles, with and without a Trees / buildings height and in both shading modes, the coverage shading and the A-to-B path check gave the same answer at every point. |
 | Elevation file readers | USGS 3DEP 30 m, Copernicus GLO-30 and SRTM files read by OHRP gave heights within 3.9 m of each other at four test points in the 39-40 N, 104-105 W square (Denver, Colorado). |
-These tests compare OHRP with other models and with its own earlier versions. No comparison with on-air signal measurements was made for this section.
+The ionosonde test compares foF2 with measurements. The other tests compare OHRP with other models and with its own earlier versions. No comparison with on-air signal-strength measurements was made for this section.
 @@ The Veracity of the OHRP | Sources
 | Source | Link |
 | Rishbeth, H. and Mendillo, M. (2001), Patterns of F2-layer variability, Journal of Atmospheric and Solar-Terrestrial Physics 63(15), 1661-1680 | [eprints.soton.ac.uk/9167](https://eprints.soton.ac.uk/9167) |
@@ -609,7 +656,13 @@ These tests compare OHRP with other models and with its own earlier versions. No
 | ITU-R P.530-18, Propagation data and prediction methods required for the design of terrestrial line-of-sight systems | [itu.int](https://www.itu.int/rec/R-REC-P.530/en) |
 | ITU-R P.1239, ITU-R reference ionospheric characteristics | [itu.int](https://www.itu.int/rec/R-REC-P.1239/en) |
 | NTIA/ITS Low Frequency / Medium Frequency (LF/MF) Propagation Model | [github.com/NTIA/LFMF](https://github.com/NTIA/LFMF) |
-| PyIRI, Python implementation of the International Reference Ionosphere | [pypi.org/project/PyIRI](https://pypi.org/project/PyIRI/) |
+| PyIRI, Python implementation of the International Reference Ionosphere (Forsythe et al. 2023, Space Weather) | [pypi.org/project/PyIRI](https://pypi.org/project/PyIRI/) |
+| CCIR Report 340, Atlas of ionospheric characteristics (1967); Rush, C. M. et al. (1989), Ionospheric mapping: an update of foF2 coefficients, Telecommunication Journal 56, 179-182 | [irimodel.org](https://irimodel.org) |
+| Bilitza, D., Sheikh, N. M. and Eyfrig, R. (1979), A global model for the height of the F2-peak using M3000 values from the CCIR numerical maps, Telecommunication Journal 46, 549-553 | [irimodel.org](https://irimodel.org) |
+| IAGA, International Geomagnetic Reference Field, 14th generation (IGRF-14) | [ncei.noaa.gov](https://www.ncei.noaa.gov/products/international-geomagnetic-reference-field) |
+| Ionosonde readings: prop.kc2g.com, from the Global Ionospheric Radio Observatory (GIRO) and other networks | [prop.kc2g.com](https://prop.kc2g.com) / [giro.uml.edu](https://giro.uml.edu) |
+| NOAA Space Weather Prediction Center, 10.7 cm solar flux | [swpc.noaa.gov](https://www.swpc.noaa.gov) |
+| Gandin, L. S. (1963), Objective Analysis of Meteorological Fields (optimal interpolation) | (book) |
 | Rodriguez, E. et al. (2006), A global assessment of the SRTM performance, Photogrammetric Engineering & Remote Sensing 72(3), 249-260 | [doi.org/10.14358/PERS.72.3.249](https://doi.org/10.14358/PERS.72.3.249) |
 | Copernicus DEM Product Handbook (GEO1988-CopernicusDEM-SPE-002, issue 5.0) | [dataspace.copernicus.eu (PDF)](https://dataspace.copernicus.eu/sites/default/files/media/files/2024-06/geo1988-copernicusdem-spe-002_producthandbook_i5.0.pdf) |
 | USGS, What is the vertical accuracy of the 3D Elevation Program (3DEP) DEMs? | [usgs.gov](https://www.usgs.gov/faqs/what-vertical-accuracy-seamless-3dep-dems) |

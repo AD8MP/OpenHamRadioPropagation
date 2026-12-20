@@ -10,6 +10,8 @@ All are built into `OHRP.exe`; nothing needs to be installed separately.
 | [nlohmann/json](https://github.com/nlohmann/json) | 3.11.3 | MIT | `third_party/json.hpp` |
 | [DejaVu fonts](https://dejavu-fonts.github.io/) | 2.37 | Bitstream Vera / public domain | `resources/data/DejaVuSans*.ttf`, license in `resources/fonts` |
 | [Natural Earth](https://www.naturalearthdata.com/) land and lakes, 1:110m and 1:50m | 5.1 | Public domain | `resources/data/*.geojson` |
+| CCIR (1967) and URSI (1988) foF2 / M(3000)F2 coefficients, as distributed with the [IRI](https://irimodel.org) and [PyIRI](https://github.com/victoriyaforsythe/PyIRI) 0.1.7 | - | PyIRI: MIT | `resources/data/ccir.bin` (packed by `tools/make_ccir_bin.py`) |
+| [IGRF-14](https://www.ncei.noaa.gov/products/international-geomagnetic-reference-field) coefficients (IAGA) | 14 | Freely available | `resources/data/igrf14coeffs.txt` |
 
 Online data used while running (nothing is sent except the map area and locations you enter):
 
