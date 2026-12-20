@@ -10,7 +10,11 @@ Open Ham Radio Propagation (OHRP) is a free amateur radio propagation program fo
 
 ## Download and run
 
-You need 64-bit Windows 10 or 11. There is nothing to install.
+There are ready-to-run versions for Windows and Linux. Nothing needs to be installed.
+
+### Windows
+
+You need 64-bit Windows 10 or 11.
 
 1. Download **[OpenHamRadioPropagation-Windows.zip](https://github.com/AD8MP/OpenHamRadioPropagation/raw/main/OpenHamRadioPropagation-Windows.zip)** (also listed in the files above).
 2. Unzip it into a folder of your own, such as `D:\Programs\AD8MP\OHRP` or `Documents\OHRP`. Don't use `Program Files`, because the program keeps its settings beside itself.
@@ -18,11 +22,21 @@ You need 64-bit Windows 10 or 11. There is nothing to install.
 
 The program is not signed, so Windows may show "Windows protected your PC" the first time. Choose **More info > Run anyway** if you trust the download.
 
+### Linux
+
+You need 64-bit (x86-64) Linux with a desktop and glibc 2.34 or newer: Ubuntu 22.04 or later, Linux Mint 21 or later, Debian 12 or later, Fedora 35 or later, or RHEL / Rocky / Alma 9 or later.
+
+1. Download **[OpenHamRadioPropagation-Linux.tar.gz](https://github.com/AD8MP/OpenHamRadioPropagation/raw/main/OpenHamRadioPropagation-Linux.tar.gz)** (also listed in the files above).
+2. Unpack it into a folder of your own, for example `tar -xzf OpenHamRadioPropagation-Linux.tar.gz -C ~/Programs`.
+3. Run `./OHRP` in that folder. To add it to your applications menu, run `./install-menu-entry.sh`.
+
+Internet data uses the system's libcurl, which almost every desktop already has. If the program says libcurl was not found, install it with `sudo apt install libcurl4` (Ubuntu, Mint, Debian) or `sudo dnf install libcurl` (Fedora, RHEL).
+
 Press **F1** in the program for the full help on the tab you're on.
 
 ### Updating
 
-Close OHRP and replace `OHRP.exe` with the new one. Your settings and saved setups (in the `settings` folder) and downloaded maps (in the `maps` folder) are not touched.
+Close OHRP and replace `OHRP.exe` (Linux: `OHRP`) with the new one. Your settings and saved setups (in the `settings` folder) and downloaded maps (in the `maps` folder) are not touched.
 
 ## What it does
 
@@ -85,13 +99,16 @@ cmake --build build-win -j
 ```
 sudo apt install build-essential cmake libcurl4-openssl-dev libgl1-mesa-dev libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j
+tools/package-linux.sh build .
 ```
+libcurl is loaded when the program runs, so only its header is needed to build. The C++ runtime is built into the program, and it is built to need nothing newer than glibc 2.34.
 
 `ohrp_tests` checks the propagation math.
 
 | Folder or file | What it holds |
 |---|---|
 | `OpenHamRadioPropagation-Windows.zip` | The ready-to-run program for Windows |
+| `OpenHamRadioPropagation-Linux.tar.gz` | The ready-to-run program for Linux (x86-64) |
 | `OpenHamRadioPropagation-Source.zip` | All the source in one download |
 | `src/core` | The propagation math, with no user interface: `skywave`, `groundwave`, `los`, `geo` |
 | `src/ui` | The three tabs, the map, the Maps window and offline downloads, elevation files, saved setups, help and the splash screen |

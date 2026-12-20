@@ -4,7 +4,9 @@
 #include <cstdio>
 #include <cstdlib>
 #include <functional>
+#define CURL_DISABLE_TYPECHECK
 #include <curl/curl.h>
+#include <dlfcn.h>
 #include <mutex>
 #include <thread>
 #include <spawn.h>
@@ -16,6 +18,38 @@ extern char** environ;
 namespace ohrp::platform {
 
 namespace {
+// libcurl is loaded when first needed (dlopen), so one OHRP binary runs on any
+// Linux that has libcurl 4 installed (package libcurl4 / libcurl4t64 / libcurl).
+struct CurlApi {
+    CURLcode (*global_init)(long) = nullptr;
+    CURL* (*easy_init)() = nullptr;
+    CURLcode (*easy_setopt)(CURL*, CURLoption, ...) = nullptr;
+    CURLcode (*easy_perform)(CURL*) = nullptr;
+    CURLcode (*easy_getinfo)(CURL*, CURLINFO, ...) = nullptr;
+    void (*easy_cleanup)(CURL*) = nullptr;
+    const char* (*easy_strerror)(CURLcode) = nullptr;
+    bool ok = false;
+};
+const CurlApi& curl() {
+    static CurlApi api = [] {
+        CurlApi a;
+        void* h = nullptr;
+        for (const char* n : {"libcurl.so.4", "libcurl-gnutls.so.4", "libcurl-nss.so.4", "libcurl.so"})
+            if ((h = dlopen(n, RTLD_NOW | RTLD_LOCAL))) break;
+        if (!h) return a;
+        a.global_init = (CURLcode(*)(long))dlsym(h, "curl_global_init");
+        a.easy_init = (CURL * (*)()) dlsym(h, "curl_easy_init");
+        a.easy_setopt = (CURLcode(*)(CURL*, CURLoption, ...))dlsym(h, "curl_easy_setopt");
+        a.easy_perform = (CURLcode(*)(CURL*))dlsym(h, "curl_easy_perform");
+        a.easy_getinfo = (CURLcode(*)(CURL*, CURLINFO, ...))dlsym(h, "curl_easy_getinfo");
+        a.easy_cleanup = (void (*)(CURL*))dlsym(h, "curl_easy_cleanup");
+        a.easy_strerror = (const char* (*)(CURLcode))dlsym(h, "curl_easy_strerror");
+        a.ok = a.global_init && a.easy_init && a.easy_setopt && a.easy_perform && a.easy_getinfo && a.easy_cleanup && a.easy_strerror;
+        if (a.ok) a.global_init(CURL_GLOBAL_DEFAULT);
+        return a;
+    }();
+    return api;
+}
 struct Sink {
     std::function<bool(const char*, size_t)> put;
     std::function<bool(uint64_t, uint64_t)> progress;
@@ -29,38 +63,38 @@ int onProgress(void* ud, curl_off_t total, curl_off_t now, curl_off_t, curl_off_
     return s->progress && !s->progress((uint64_t)now, (uint64_t)total) ? 1 : 0;
 }
 HttpResult get(const std::string& url, int timeoutSec, bool big, Sink& sink) {
-    static std::once_flag once;
-    std::call_once(once, [] { curl_global_init(CURL_GLOBAL_DEFAULT); });
     HttpResult r;
-    CURL* c = curl_easy_init();
+    const CurlApi& C = curl();
+    if (!C.ok) { r.error = "libcurl not found - install the libcurl package (for example: sudo apt install libcurl4)"; return r; }
+    CURL* c = C.easy_init();
     if (!c) { r.error = "curl init failed"; return r; }
-    curl_easy_setopt(c, CURLOPT_URL, url.c_str());
-    curl_easy_setopt(c, CURLOPT_USERAGENT, USER_AGENT);
-    curl_easy_setopt(c, CURLOPT_FOLLOWLOCATION, 1L);
+    C.easy_setopt(c, CURLOPT_URL, url.c_str());
+    C.easy_setopt(c, CURLOPT_USERAGENT, USER_AGENT);
+    C.easy_setopt(c, CURLOPT_FOLLOWLOCATION, 1L);
     if (big) {   // no overall limit; give up only if it stalls
-        curl_easy_setopt(c, CURLOPT_CONNECTTIMEOUT, 30L);
-        curl_easy_setopt(c, CURLOPT_LOW_SPEED_LIMIT, 100L);
-        curl_easy_setopt(c, CURLOPT_LOW_SPEED_TIME, 60L);
-    } else curl_easy_setopt(c, CURLOPT_TIMEOUT, (long)timeoutSec);
-    curl_easy_setopt(c, CURLOPT_NOSIGNAL, 1L);
-    curl_easy_setopt(c, CURLOPT_ACCEPT_ENCODING, "");
-    curl_easy_setopt(c, CURLOPT_WRITEFUNCTION, onData);
-    curl_easy_setopt(c, CURLOPT_WRITEDATA, &sink);
+        C.easy_setopt(c, CURLOPT_CONNECTTIMEOUT, 30L);
+        C.easy_setopt(c, CURLOPT_LOW_SPEED_LIMIT, 100L);
+        C.easy_setopt(c, CURLOPT_LOW_SPEED_TIME, 60L);
+    } else C.easy_setopt(c, CURLOPT_TIMEOUT, (long)timeoutSec);
+    C.easy_setopt(c, CURLOPT_NOSIGNAL, 1L);
+    C.easy_setopt(c, CURLOPT_ACCEPT_ENCODING, "");
+    C.easy_setopt(c, CURLOPT_WRITEFUNCTION, onData);
+    C.easy_setopt(c, CURLOPT_WRITEDATA, &sink);
     if (sink.progress) {
-        curl_easy_setopt(c, CURLOPT_XFERINFOFUNCTION, onProgress);
-        curl_easy_setopt(c, CURLOPT_XFERINFODATA, &sink);
-        curl_easy_setopt(c, CURLOPT_NOPROGRESS, 0L);
+        C.easy_setopt(c, CURLOPT_XFERINFOFUNCTION, onProgress);
+        C.easy_setopt(c, CURLOPT_XFERINFODATA, &sink);
+        C.easy_setopt(c, CURLOPT_NOPROGRESS, 0L);
     }
-    CURLcode rc = curl_easy_perform(c);
-    long st = 0; curl_easy_getinfo(c, CURLINFO_RESPONSE_CODE, &st);
+    CURLcode rc = C.easy_perform(c);
+    long st = 0; C.easy_getinfo(c, CURLINFO_RESPONSE_CODE, &st);
     if (rc != CURLE_OK) {
-        r.error = rc == CURLE_ABORTED_BY_CALLBACK ? "cancelled" : curl_easy_strerror(rc);
+        r.error = rc == CURLE_ABORTED_BY_CALLBACK ? "cancelled" : C.easy_strerror(rc);
         if (rc == CURLE_WRITE_ERROR && st != 200 && st != 0) { r.status = (int)st; r.error = "HTTP " + std::to_string(st); }
     } else {
         r.status = (int)st;
         if (st != 200) r.error = "HTTP " + std::to_string(st);
     }
-    curl_easy_cleanup(c);
+    C.easy_cleanup(c);
     return r;
 }
 } // namespace

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(OHRP VERSION 1.9.0 LANGUAGES C CXX)
+project(OHRP VERSION 1.9.1 LANGUAGES C CXX)
 
 # Open Ham Radio Propagation: sky wave, ground wave and line of sight in one
 # native program. Standard C++17; the only platform-specific code lives in
@@ -77,9 +77,20 @@ if(WIN32)
     target_link_options(OHRP PRIVATE -static -static-libgcc -static-libstdc++ -s)
   endif()
 else()
-  find_package(CURL REQUIRED)
+  # libcurl is loaded at run time (dlopen); only its header is needed to build.
+  find_path(CURL_INCLUDE_DIR curl/curl.h REQUIRED)
   find_package(Threads REQUIRED)
-  target_link_libraries(OHRP PRIVATE CURL::libcurl Threads::Threads ${CMAKE_DL_LIBS})
+  target_include_directories(OHRP PRIVATE ${CURL_INCLUDE_DIR})
+  target_link_libraries(OHRP PRIVATE Threads::Threads ${CMAKE_DL_LIBS})
+  if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    # one portable binary: C++ runtime built in, runs on glibc 2.34 and newer
+    target_sources(OHRP PRIVATE src/platform/glibc_compat.c)
+    target_compile_options(OHRP PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-include ${CMAKE_SOURCE_DIR}/src/platform/glibc_compat.h>)
+    target_compile_options(ohrp_core PRIVATE -include ${CMAKE_SOURCE_DIR}/src/platform/glibc_compat.h)
+    target_compile_options(imgui PRIVATE -include ${CMAKE_SOURCE_DIR}/src/platform/glibc_compat.h)
+    target_compile_options(glfw PRIVATE -include ${CMAKE_SOURCE_DIR}/src/platform/glibc_compat.h)
+    target_link_options(OHRP PRIVATE -static-libstdc++)
+  endif()
 endif()
 
 # ---- tests for the math (no GUI) ----
