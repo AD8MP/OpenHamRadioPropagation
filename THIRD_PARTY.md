@@ -17,4 +17,5 @@ Online data used while running (nothing is sent except the map area and location
 - Solar flux and Kp: [NOAA SWPC](https://www.swpc.noaa.gov/)
 - Soil moisture, soil temperature, snow depth, place-name search: [Open-Meteo](https://open-meteo.com/)
 - Terrain elevation: [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (SRTM, USGS 3DEP and others)
-- Map tiles: OpenTopoMap (CC-BY-SA), OpenStreetMap contributors, Esri World Street Map
+- Map tiles: OpenTopoMap (CC-BY-SA), OpenStreetMap contributors, Esri World Street Map and World Topographic Map (view only), [USGS The National Map](https://www.usgs.gov/programs/national-geospatial-program/national-map) USGS Topo (public domain), [Natural Resources Canada](https://natural-resources.canada.ca/) Toporama (Open Government Licence - Canada), [MapTiler](https://www.maptiler.com/) Outdoor and [Thunderforest](https://www.thunderforest.com/) Outdoors (with the user's own free key)
+- Elevation files (optional): [USGS 3DEP](https://www.usgs.gov/3d-elevation-program) 1 and 1/3 arc-second (public domain), [Copernicus DEM GLO-30](https://registry.opendata.aws/copernicus-dem/) (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA), SRTM HGT files from [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)

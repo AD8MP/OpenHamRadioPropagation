@@ -41,5 +41,25 @@ bool writeFile(const std::string& path, const std::string& data) {
     return !ec;
 }
 bool makeDirs(const std::string& path) { std::error_code ec; fs::create_directories(u8path(path), ec); return fs::is_directory(u8path(path), ec); }
+// Used by httpGetToFile: a temporary file beside 'path', renamed into place on success.
+struct TmpFile {
+    fs::path final_, tmp_;
+    std::ofstream f;
+    explicit TmpFile(const std::string& path) : final_(u8path(path)), tmp_(u8path(path + ".part")) {
+        std::error_code ec;
+        if (final_.has_parent_path()) fs::create_directories(final_.parent_path(), ec);
+        f.open(tmp_, std::ios::binary | std::ios::trunc);
+    }
+    bool ok() const { return (bool)f; }
+    bool write(const char* p, size_t n) { f.write(p, (std::streamsize)n); return (bool)f; }
+    bool commit() {
+        f.close();
+        std::error_code ec;
+        fs::rename(tmp_, final_, ec);
+        if (ec) { fs::remove(final_, ec); fs::rename(tmp_, final_, ec); }
+        return !ec;
+    }
+    ~TmpFile() { if (f.is_open()) f.close(); std::error_code ec; fs::remove(tmp_, ec); }
+};
 std::string joinPath(const std::string& a, const std::string& b) { return pathStr(u8path(a) / u8path(b)); }
 } // namespace ohrp::platform

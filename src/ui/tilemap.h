@@ -11,11 +11,26 @@ namespace ohrp::ui {
 
 struct TileSource {
     const char* name;
-    const char* url;        // {z} {x} {y}, {s} = subdomain a/b/c
+    const char* url;        // {z} {x} {y}, {s} = subdomain a/b/c, {k} = account key, {bbox} = EPSG:3857 box (WMS)
     int maxZoom;
     const char* attribution;
+    const char* key;        // folder name in the cache and in maps/tiles
+    int account = 0;        // 0 none, 1 MapTiler key, 2 Thunderforest key
+    bool bulk = false;      // provider allows downloading areas for offline use
+    const char* coverage = "World";
 };
 extern const TileSource TILE_TOPO, TILE_OSM, TILE_ESRI;
+// Topographic choices added to every map: USGS Topo, NRCan Toporama, MapTiler Outdoor,
+// Thunderforest Outdoors, Esri World Topographic.
+extern const TileSource TILE_USGS, TILE_TOPORAMA, TILE_MAPTILER, TILE_THUNDER, TILE_ESRITOPO;
+std::vector<const TileSource*> withTopoMaps(std::vector<const TileSource*> first);
+const std::vector<const TileSource*>& allTileSources();
+// Account keys for MapTiler (1) and Thunderforest (2), kept in settings/maps.json (maps.cpp).
+std::string mapAccountKey(int account);
+// Where a downloaded tile is kept for offline use.
+std::string offlineTilePath(const TileSource* s, int z, int x, int y);
+std::string tileUrl(const TileSource* s, int z, int x, int y);
+void resetFailedTiles();   // try failed tiles again now (after a key is entered)
 
 class TileMap {
 public:

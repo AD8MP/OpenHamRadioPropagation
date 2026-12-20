@@ -1,4 +1,5 @@
 #include "ui/fetch.h"
+#include "ui/dem.h"
 #include "stb_image.h"
 #include <chrono>
 #include <cmath>
@@ -117,17 +118,37 @@ bool decodeImage(const std::string& bytes, Image& out) {
 // ---- elevation tiles ----
 namespace {
 std::mutex elevMu;
-std::map<std::tuple<int, int, int>, std::weak_ptr<const ElevTile>> elevCache;
+std::map<std::tuple<int, int, int, int>, std::weak_ptr<const ElevTile>> elevCache;
 std::vector<std::shared_ptr<const ElevTile>> elevKeep;   // recently used, kept alive
 
 std::shared_ptr<const ElevTile> fetchElev(int z, int x, int y, std::string& err) {
     int n = 1 << z;
     int wx = ((x % n) + n) % n;
-    auto key = std::make_tuple(z, wx, y);
+    // The chosen elevation files are used for detailed tiles (zoom 11+, ~60 m and finer).
+    // Coarser tiles come from Terrain Tiles, so a wide ground-wave area does not pull gigabytes of files.
+    int src = z >= 11 ? demSource() : (int)DEM_TERRARIUM;
+    auto key = std::make_tuple(src, z, wx, y);
     {
         std::lock_guard<std::mutex> lk(elevMu);
         auto it = elevCache.find(key);
         if (it != elevCache.end()) if (auto sp = it->second.lock()) return sp;
+    }
+    std::vector<float> dem;
+    bool gaps = true;
+    if (src != DEM_TERRARIUM) {
+        if (!demFillTile(src, z, wx, y, dem, err)) return nullptr;
+        gaps = false;
+        for (float v : dem) if (std::isnan(v)) { gaps = true; break; }
+        if (!gaps) {
+            auto t = std::make_shared<ElevTile>();
+            t->z = z; t->x = wx; t->y = y; t->h.resize(65536);
+            for (int i = 0; i < 65536; i++) t->h[i] = std::max(0.0f, dem[i]);
+            std::lock_guard<std::mutex> lk(elevMu);
+            elevCache[key] = t;
+            elevKeep.push_back(t);
+            if (elevKeep.size() > 600) elevKeep.erase(elevKeep.begin(), elevKeep.begin() + 200);
+            return t;
+        }
     }
     std::string zxy = std::to_string(z) + "/" + std::to_string(wx) + "/" + std::to_string(y);
     auto r = cachedGet("https://s3.amazonaws.com/elevation-tiles-prod/terrarium/" + zxy + ".png", "terrarium/" + zxy + ".png", 365);
@@ -139,6 +160,7 @@ std::shared_ptr<const ElevTile> fetchElev(int z, int x, int y, std::string& err)
     for (int i = 0; i < 65536; i++) {
         const uint8_t* p = &img.rgba[(size_t)i * 4];
         t->h[i] = (float)std::max(0.0, p[0] * 256.0 + p[1] + p[2] / 256.0 - 32768);   // sea surface = 0
+        if (!dem.empty() && !std::isnan(dem[i])) t->h[i] = std::max(0.0f, dem[i]);     // chosen source where it has data
     }
     std::lock_guard<std::mutex> lk(elevMu);
     elevCache[key] = t;
@@ -147,6 +169,12 @@ std::shared_ptr<const ElevTile> fetchElev(int z, int x, int y, std::string& err)
     return t;
 }
 } // namespace
+
+void clearElevationCache() {
+    std::lock_guard<std::mutex> lk(elevMu);
+    elevCache.clear();
+    elevKeep.clear();
+}
 
 bool elevationTiles(int z, const std::vector<std::pair<int, int>>& xy, std::vector<std::shared_ptr<const ElevTile>>& out, std::string& err,
                     std::function<void(int, int)> progress) {

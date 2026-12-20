@@ -11,6 +11,7 @@
 #include <winhttp.h>
 #include "platform/platform.h"
 #include "platform/platform_common.inc"
+#include <functional>
 #include <vector>
 
 namespace ohrp::platform {
@@ -50,7 +51,8 @@ HINTERNET session() {
 std::string lastErr(const char* what) { return std::string(what) + " failed (error " + std::to_string(GetLastError()) + ")"; }
 }
 
-HttpResult httpGet(const std::string& url, int timeoutSec) {
+static HttpResult winGet(const std::string& url, int timeoutSec, const std::function<bool(const char*, size_t)>& put,
+                         const std::function<bool(uint64_t, uint64_t)>& progress) {
     HttpResult r;
     HINTERNET ses = session();
     if (!ses) { r.error = lastErr("WinHttpOpen"); return r; }
@@ -82,18 +84,42 @@ HttpResult httpGet(const std::string& url, int timeoutSec) {
     }
     DWORD status = 0, sz = sizeof status;
     WinHttpQueryHeaders(req, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER, WINHTTP_HEADER_NAME_BY_INDEX, &status, &sz, WINHTTP_NO_HEADER_INDEX);
+    uint64_t total = 0, got = 0;
+    if (status == 200) {
+        wchar_t lenBuf[32]; DWORD lsz = sizeof lenBuf;
+        if (WinHttpQueryHeaders(req, WINHTTP_QUERY_CONTENT_LENGTH, WINHTTP_HEADER_NAME_BY_INDEX, lenBuf, &lsz, WINHTTP_NO_HEADER_INDEX))
+            total = _wcstoui64(lenBuf, nullptr, 10);
+    }
     std::vector<char> buf(65536);
     for (;;) {
-        DWORD avail = 0, got = 0;
+        DWORD avail = 0, n = 0;
         if (!WinHttpQueryDataAvailable(req, &avail)) { r.error = lastErr("read"); return r; }
         if (avail == 0) break;
         if (avail > buf.size()) buf.resize(avail);
-        if (!WinHttpReadData(req, buf.data(), avail, &got)) { r.error = lastErr("read"); return r; }
-        r.body.append(buf.data(), got);
-        if (r.body.size() > (64u << 20)) { r.error = "response too large"; return r; }
+        if (!WinHttpReadData(req, buf.data(), avail, &n)) { r.error = lastErr("read"); return r; }
+        if (status == 200) {
+            if (!put(buf.data(), n)) { r.error = "response too large or not saved"; return r; }
+            got += n;
+            if (progress && !progress(got, total)) { r.error = "cancelled"; return r; }
+        }
     }
     r.status = (int)status;
     if (status != 200) r.error = "HTTP " + std::to_string(status);
+    return r;
+}
+
+HttpResult httpGet(const std::string& url, int timeoutSec) {
+    std::string body;
+    HttpResult r = winGet(url, timeoutSec, [&](const char* p, size_t n) { if (body.size() > (64u << 20)) return false; body.append(p, n); return true; }, {});
+    r.body = std::move(body);
+    return r;
+}
+
+HttpResult httpGetToFile(const std::string& url, const std::string& path, const std::function<bool(uint64_t, uint64_t)>& progress) {
+    TmpFile tf(path);
+    if (!tf.ok()) { HttpResult r; r.error = "cannot write " + path; return r; }
+    HttpResult r = winGet(url, 60, [&](const char* p, size_t n) { return tf.write(p, n); }, progress);
+    if (r.ok() && !tf.commit()) { r.status = 0; r.error = "cannot write " + path; }
     return r;
 }
 

@@ -1,6 +1,7 @@
 #include "ui/tilemap.h"
 #include "ui/common.h"
 #include "ui/fetch.h"
+#include "ui/dem.h"
 #include <cmath>
 #include <map>
 #include <memory>
@@ -9,10 +10,30 @@
 namespace ohrp::ui {
 
 const TileSource TILE_TOPO{"Topographic", "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", 17,
-                           "Map data (c) OpenStreetMap contributors, SRTM | Map style (c) OpenTopoMap (CC-BY-SA)"};
-const TileSource TILE_OSM{"Street (OSM)", "https://tile.openstreetmap.org/{z}/{x}/{y}.png", 19, "(c) OpenStreetMap contributors"};
+                           "Map data (c) OpenStreetMap contributors, SRTM | Map style (c) OpenTopoMap (CC-BY-SA)", "topo"};
+const TileSource TILE_OSM{"Street (OSM)", "https://tile.openstreetmap.org/{z}/{x}/{y}.png", 19, "(c) OpenStreetMap contributors", "osm"};
 const TileSource TILE_ESRI{"Street (Esri)", "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", 18,
-                           "Tiles (c) Esri - Esri, HERE, Garmin, (c) OpenStreetMap contributors"};
+                           "Tiles (c) Esri - Esri, HERE, Garmin, (c) OpenStreetMap contributors", "esri"};
+const TileSource TILE_USGS{"USGS Topo (US)", "https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}", 16,
+                           "USGS The National Map", "usgs-topo", 0, true, "United States"};
+const TileSource TILE_TOPORAMA{"Toporama (Canada)",
+                               "https://maps.geogratis.gc.ca/wms/toporama_en?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=WMS-Toporama&STYLES=&SRS=EPSG:3857&BBOX={bbox}&WIDTH=256&HEIGHT=256&FORMAT=image/png",
+                               17, "Toporama (c) Natural Resources Canada, Open Government Licence - Canada", "nrcan-toporama", 0, true, "Canada"};
+const TileSource TILE_MAPTILER{"MapTiler Outdoor", "https://api.maptiler.com/maps/outdoor-v2/256/{z}/{x}/{y}.png?key={k}", 19,
+                               "(c) MapTiler (c) OpenStreetMap contributors", "maptiler-outdoor", 1};
+const TileSource TILE_THUNDER{"Thunderforest Outdoors", "https://tile.thunderforest.com/outdoors/{z}/{x}/{y}.png?apikey={k}", 19,
+                              "Maps (c) Thunderforest, Data (c) OpenStreetMap contributors", "thunderforest-outdoors", 2};
+const TileSource TILE_ESRITOPO{"Esri World Topographic", "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}", 19,
+                               "Sources: Esri, HERE, Garmin, FAO, NOAA, USGS, (c) OpenStreetMap contributors, GIS User Community", "esri-topo"};
+
+std::vector<const TileSource*> withTopoMaps(std::vector<const TileSource*> v) {
+    for (const TileSource* s : {&TILE_USGS, &TILE_TOPORAMA, &TILE_MAPTILER, &TILE_THUNDER, &TILE_ESRITOPO}) v.push_back(s);
+    return v;
+}
+const std::vector<const TileSource*>& allTileSources() {
+    static std::vector<const TileSource*> v = withTopoMaps({&TILE_OSM, &TILE_TOPO, &TILE_ESRI});
+    return v;
+}
 
 double mercY(double lat) {
     double s = std::sin(clampd(lat, -85.05, 85.05) * D2R);
@@ -33,16 +54,30 @@ std::map<Key, std::shared_ptr<Tile>>& tiles() { static std::map<Key, std::shared
 int frameNo = 0;
 int loadingCount = 0;
 
+} // namespace
+
 std::string tileUrl(const TileSource* s, int z, int x, int y) {
     std::string u = s->url;
     auto rep = [&](const std::string& k, const std::string& v) { size_t p; while ((p = u.find(k)) != std::string::npos) u.replace(p, k.size(), v); };
     rep("{z}", std::to_string(z)); rep("{x}", std::to_string(x)); rep("{y}", std::to_string(y));
     rep("{s}", std::string(1, "abc"[(x + y) % 3]));
+    if (s->account) rep("{k}", mapAccountKey(s->account));
+    if (u.find("{bbox}") != std::string::npos) {
+        const double R = 20037508.342789244, t = 2 * R / std::pow(2.0, z);
+        rep("{bbox}", fmt("%.3f,%.3f,%.3f,%.3f", -R + x * t, R - (y + 1) * t, -R + (x + 1) * t, R - y * t));
+    }
     return u;
 }
+void resetFailedTiles() {
+    for (auto& kv : tiles()) if (kv.second->state == TState::Failed) kv.second->state = TState::Idle;
+}
+std::string offlineTilePath(const TileSource* s, int z, int x, int y) {
+    return platform::joinPath(mapsDir(), std::string("tiles/") + s->key + "/" + std::to_string(z) + "/" + std::to_string(x) + "/" + std::to_string(y) + ".img");
+}
+
+namespace {
 std::string cacheKey(const TileSource* s, int z, int x, int y) {
-    std::string n = s == &TILE_TOPO ? "topo" : s == &TILE_OSM ? "osm" : "esri";
-    return "tiles/" + n + "/" + std::to_string(z) + "/" + std::to_string(x) + "/" + std::to_string(y) + ".img";
+    return std::string("tiles/") + s->key + "/" + std::to_string(z) + "/" + std::to_string(x) + "/" + std::to_string(y) + ".img";
 }
 
 Tile* getTile(const TileSource* s, int z, int x, int y, bool request) {
@@ -59,9 +94,12 @@ Tile* getTile(const TileSource* s, int z, int x, int y, bool request) {
         t->state = TState::Loading;
         loadingCount++;
         std::shared_ptr<Tile> sp = it->second;
-        std::string url = tileUrl(s, z, x, y), key = cacheKey(s, z, x, y);
-        runAsync([sp, url, key] {
-            auto r = cachedGet(url, key, 30);
+        if (s->account && mapAccountKey(s->account).empty()) { t->state = TState::Failed; t->failedAt = ImGui::GetTime(); loadingCount--; return t; }
+        std::string url = tileUrl(s, z, x, y), key = cacheKey(s, z, x, y), off = offlineTilePath(s, z, x, y);
+        runAsync([sp, url, key, off] {
+            platform::HttpResult r;
+            if (platform::readFile(off, r.body) && !r.body.empty()) r.status = 200;   // downloaded for offline use
+            else r = cachedGet(url, key, 30);
             auto img = std::make_shared<Image>();
             bool ok = r.ok() && decodeImage(r.body, *img);
             postToMain([sp, img, ok] {
@@ -234,6 +272,10 @@ void TileMap::end() {
         std::string t = best >= 1000 ? fmt("%g km / %.1f mi", best / 1000, best / 1609.344) : fmt("%g m", best);
         dl_->AddText(sm, fs, ImVec2(sb.x + 2, sb.y - 14), IM_COL32(30, 30, 30, 255), t.c_str());
     }
+    if (src->account && mapAccountKey(src->account).empty()) {
+        std::string m = fmt("%s needs a free account key. Press Maps at the top of the window and paste your key.", src->name);
+        boxedText(dl_, ImVec2(p0_.x + sz_.x / 2, p0_.y + sz_.y / 2), IM_COL32(20, 20, 20, 255), IM_COL32(255, 220, 120, 235), m.c_str(), true);
+    }
     dl_->PopClipRect();
     // zoom buttons and layer picker (top right)
     ImVec2 keep = ImGui::GetCursorScreenPos();
@@ -244,7 +286,7 @@ void TileMap::end() {
     ImGui::SetCursorScreenPos(ImVec2(p0_.x + 8, p0_.y + 10 + bw));
     if (ImGui::Button("-", ImVec2(bw, bw))) zoom_ = std::max(1.0, zoom_ - 1);
     if (showLayerPicker && sources_.size() > 1) {
-        float w = ImGui::GetFontSize() * 9;
+        float w = ImGui::GetFontSize() * 12;
         ImGui::SetCursorScreenPos(ImVec2(p0_.x + sz_.x - w - 8, p0_.y + 8));
         ImGui::SetNextItemWidth(w);
         if (ImGui::BeginCombo("##layer", sources_[sourceIndex]->name)) {

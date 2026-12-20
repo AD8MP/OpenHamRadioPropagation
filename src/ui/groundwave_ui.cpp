@@ -521,7 +521,7 @@ std::shared_ptr<Result> compute(const Area& A, const Inputs& in) {
 // ---- the tab ----
 class GroundWaveTab : public Tab {
 public:
-    GroundWaveTab() : map_({&ui::TILE_ESRI, &ui::TILE_OSM, &ui::TILE_TOPO}) { map_.setView(42.5, -82.9, 7); }
+    GroundWaveTab() : map_(ui::withTopoMaps({&ui::TILE_ESRI, &ui::TILE_OSM, &ui::TILE_TOPO})) { map_.setView(42.5, -82.9, 7); }
     ~GroundWaveTab() override { ui::deleteTexture(tex_); }
     const char* title() const override { return "  Ground wave  "; }
     const char* key() const override { return "groundwave"; }
@@ -567,7 +567,7 @@ void GroundWaveTab::loadState(const json& j) {
     if (j.contains("soil") && j["soil"].is_number_integer()) soil_ = std::max(-1, std::min(4, j["soil"].get<int>()));
     amKhz_ = clampd(j.value("amKhz", amKhz_), 530, 1700); pwr_ = j.value("pwr", pwr_); coax_ = j.value("coax", coax_); tah_ = j.value("tah", tah_); rah_ = j.value("rah", rah_);
     terrain_ = j.value("terrain", terrain_); showGrid_ = j.value("showgrid", showGrid_); full_ = j.value("full", full_);
-    map_.sourceIndex = std::max(0, std::min(2, j.value("layer", 0)));
+    map_.sourceIndex = std::max(0, std::min(7, j.value("layer", 0)));
 }
 json GroundWaveTab::saveState() const {
     return {{"grid", grid_}, {"selev", selev_}, {"band", band_}, {"amKhz", amKhz_}, {"disp", disp_}, {"range", range_}, {"txant", txAnt_}, {"rxant", rxAnt_},

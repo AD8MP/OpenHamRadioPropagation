@@ -177,7 +177,7 @@ const char* ABOUT_TEXT =
 
 void openHelp(const std::string& section) {
     auto& P = pages();
-    const char* prog = section == "groundwave" ? "Ground wave" : section == "los" ? "Line of sight" : "Sky wave";
+    const char* prog = section == "groundwave" ? "Ground wave" : section == "los" ? "Line of sight" : section == "maps" ? "Topographical Maps" : "Sky wave";
     // keep the current page if it already belongs to this tab
     if (!(g_helpOpen && g_page < (int)P.size() && P[g_page].program == prog))
         for (int i = 0; i < (int)P.size(); i++) if (P[i].program == prog) { g_page = i; break; }

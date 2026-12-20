@@ -13,3 +13,4 @@ Rules (same as OpenLogBook): a new feature adds 1 to the middle number and reset
 | 1.4.1 | 2026-12-19 | Small | Trees / buildings starts at 30 ft |
 | 1.5.0 | 2026-12-19 | Feature | Splash screen at start-up |
 | 1.6.0 | 2026-12-20 | Feature | Line of sight: turn the shading for A and for B on or off; the overlap shows only when both are on |
+| 1.7.0 | 2026-12-20 | Feature | Topographical maps (USGS Topo, Toporama, MapTiler Outdoor, Thunderforest Outdoors, Esri World Topographic), elevation sources (USGS 3DEP 30 m and 10 m, Copernicus GLO-30, SRTM), offline downloads into the maps folder with delete in the program |

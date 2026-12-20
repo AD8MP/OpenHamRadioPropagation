@@ -38,7 +38,7 @@ struct Coverage {
 
 class LosTab : public Tab {
 public:
-    LosTab() : map_({&ui::TILE_TOPO, &ui::TILE_OSM}) { map_.setView(39.5, -98.35, 4); }
+    LosTab() : map_(ui::withTopoMaps({&ui::TILE_TOPO, &ui::TILE_OSM})) { map_.setView(39.5, -98.35, 4); }
     ~LosTab() override { ui::deleteTexture(cov_.tex); }
     const char* title() const override { return "  Line of sight  "; }
     const char* key() const override { return "los"; }
@@ -87,7 +87,7 @@ void LosTab::loadState(const json& j) {
         feet_ = j.value("units", std::string("ft")) == "ft";
         cover_ = j.contains("coverH") ? std::max(0.0, j.value("coverH", 30.0)) : (j.value("units", std::string("ft")) == "ft" ? 30.0 : 9.1); covMode_ = j.value("covTest", std::string("los")) == "fresnel" ? 1 : 0; covOn_ = j.value("covOn", covOn_); showA_ = j.value("covA", true); showB_ = j.value("covB", true); covHi_ = j.value("covDetail", std::string("n")) == "h";
         covRange_ = j.value("covRange", 0); opacity_ = j.value("op", opacity_);
-        map_.sourceIndex = std::max(0, std::min(1, j.value("layer", 0)));
+        map_.sourceIndex = std::max(0, std::min(6, j.value("layer", 0)));
     }
 }
 json LosTab::saveState() const {

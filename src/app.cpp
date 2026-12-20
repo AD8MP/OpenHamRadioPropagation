@@ -3,6 +3,7 @@
 #include "platform/platform.h"
 #include "ui/common.h"
 #include "ui/fetch.h"
+#include "ui/maps.h"
 #include <GLFW/glfw3.h>
 #include <atomic>
 
@@ -29,6 +30,7 @@ const std::string& settingsDir() {
 static std::string statePath() { return platform::joinPath(settingsDir(), "ohrp-state.json"); }
 
 App::App() {
+    ui::initMaps();
     tabs_.push_back(makeSkyWaveTab());
     tabs_.push_back(makeGroundWaveTab());
     tabs_.push_back(makeLosTab());
@@ -60,7 +62,7 @@ void App::maybeSave() {
     if (g_dirty && ImGui::GetTime() - lastSave_ > 3) saveNow();
 }
 
-bool App::wantsRedraw() const { return splashActive() || tabs_[current_]->animating(); }
+bool App::wantsRedraw() const { return splashActive() || ui::mapsBusy() || tabs_[current_]->animating(); }
 
 void App::onKey(int key, int mods) {
     (void)mods;
@@ -85,7 +87,9 @@ void App::frame() {
     ImGui::SameLine();
     ui::mutedText("  AD8MP");
     float right = ImGui::GetContentRegionMax().x;
-    ImGui::SameLine(right - ImGui::GetFontSize() * 9.5f);
+    ImGui::SameLine(right - ImGui::GetFontSize() * 13.2f);
+    if (ImGui::Button("Maps")) ui::openMaps();
+    ImGui::SameLine();
     if (ImGui::Button("? Help (F1)")) openHelp(tabs_[current_]->key());
     ImGui::SameLine();
     if (ImGui::Button("About")) openAbout();
@@ -108,6 +112,7 @@ void App::frame() {
         ImGui::EndTabBar();
     }
     ImGui::End();
+    ui::drawMapsWindow();
     drawHelpWindow();
     drawSplash();
     maybeSave();

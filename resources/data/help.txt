@@ -455,3 +455,61 @@ To see how big this clearance zone gets on a standard 2m FM simplex or repeater 
 - **Visual LoS ≠ Radio LoS:** Grazing a hilltop or treeline cuts right into the 1st Fresnel zone, causing diffraction losses of 6 dB or more even when the visual path isn't blocked.
 - **Antenna Height is King:** Raising an antenna on a mast or operating from a slight elevation gain isn't just about clearing the horizon—it lifts the bottom half of the Fresnel ellipsoid out of ground clutter and foliage.
 - **Multipath Cancellation:** Reflections off flat water or metal roofs inside the 2nd Fresnel zone arrive 180° out of phase, causing deep signal fades ("picket-fencing") if antennas aren't positioned to avoid them.
+@@ Topographical Maps | Map choices
+## Topographical maps
+Every map in the program has a style menu at its top right. Besides Street (OSM), Topographic (OpenTopoMap) and Street (Esri), you can pick these topographical maps. Press **Maps** at the top of the window for account keys, offline downloads and the elevation data.
+| Map | Covers | Account | Offline download | Web address |
+| **USGS Topo** | United States | None | Yes (public domain) | [The National Map](https://www.usgs.gov/programs/national-geospatial-program/national-map) |
+| **Toporama** | Canada | None | Yes (Open Government Licence - Canada) | [Natural Resources Canada topographic maps](https://natural-resources.canada.ca/maps-tools-publications/maps/topographic-maps) |
+| **MapTiler Outdoor** | World | Free key | No, viewed areas are saved as you go | [MapTiler](https://www.maptiler.com/maps/) |
+| **Thunderforest Outdoors** | World | Free key | No, viewed areas are saved as you go | [Thunderforest](https://www.thunderforest.com/maps/outdoors/) |
+| **Esri World Topographic** | World | None | No (view only) | [Esri World Topographic Map](https://services.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer) |
+- **USGS Topo** is the official US topographic base map: contours, shaded relief, roads, rivers and place names. It shows detail down to street level (zoom 16).
+- **Toporama** is the Canadian government topographic map, drawn from the CanVec data set: contours, forests, wetlands, roads and names.
+- **MapTiler Outdoor** and **Thunderforest Outdoors** are worldwide outdoor maps built from OpenStreetMap, with contours and hill shading. They need a free account key (see Signing up for keys).
+- **Esri World Topographic** is a worldwide topographic map. Esri's terms allow viewing but not downloading areas for offline use.
+Map pictures are only a background. They do not change the calculations: the terrain the program uses comes from the elevation data (see Elevation sources).
+@@ Topographical Maps | Signing up for keys
+## MapTiler (free plan)
+1. Go to [cloud.maptiler.com](https://cloud.maptiler.com/) and choose **Sign up**. An email address is all you need; no credit card.
+2. After you confirm your email, open [API keys](https://cloud.maptiler.com/account/keys/) and copy the default key (or press **New key**).
+3. In OHRP press **Maps**, paste the key into **MapTiler key** and press Tab.
+The free plan is for non-commercial use and allows 100,000 requests a month, which is plenty for one person.
+## Thunderforest (free Hobby Project plan)
+1. Go to [Thunderforest sign-up](https://manage.thunderforest.com/users/sign_up?price=hobby-project-usd) and create a **Hobby Project** account.
+2. After you confirm your email, your API key is shown on the [Thunderforest dashboard](https://manage.thunderforest.com/).
+3. In OHRP press **Maps**, paste the key into **Thunderforest key** and press Tab.
+The Hobby Project plan is free and allows 150,000 map tiles a month.
+## About the keys
+- The keys are saved in **settings\maps.json** beside the program. Anyone with that file can use your quota, so don't share it.
+- Both providers forbid bulk downloading on their free plans, so OHRP never pre-downloads these maps. Areas you look at are kept in the normal map cache so they show again offline.
+- Their terms: [MapTiler](https://www.maptiler.com/terms/cloud/), [Thunderforest](https://www.thunderforest.com/terms/).
+@@ Topographical Maps | Elevation sources
+## Elevation used by the calculations
+Line of sight profiles and coverage, and the ground-wave terrain, use elevation data. Choose the source under **Maps > Elevation data**.
+| Source | Detail | Covers | Size of one 1 x 1 degree square | Web address |
+| **Terrain Tiles** (default) | about 30 m in the US, 30-90 m elsewhere | World | no download needed | [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) |
+| **USGS 3DEP 30 m** | 1 arc-second, about 30 m | United States | about 45 MB | [USGS 3D Elevation Program](https://www.usgs.gov/3d-elevation-program) |
+| **USGS 3DEP 10 m** | 1/3 arc-second, about 10 m | United States | about 300 MB | [USGS 3D Elevation Program](https://www.usgs.gov/3d-elevation-program) |
+| **Copernicus GLO-30** | about 30 m | World | about 30 MB | [Copernicus DEM on AWS](https://registry.opendata.aws/copernicus-dem/) |
+| **SRTM 30 m** | 1 arc-second HGT files | World (60 S to 60 N from SRTM) | about 7 MB | [AWS Terrain Tiles (SRTM HGT files)](https://registry.opendata.aws/terrain-tiles/) |
+- **Terrain Tiles** blend USGS 3DEP, SRTM and other sources. They come a small piece at a time and need no download.
+- **USGS 3DEP** is the US government's official bare-earth elevation, mostly from lidar. 10 m shows more detail of hills and ridges than 30 m, but its files are much larger.
+- **Copernicus GLO-30** is the European Space Agency's worldwide 30 m surface model from the TanDEM-X mission. It includes some buildings and forest canopy, so it is a little conservative for line of sight.
+- **SRTM** is the Space Shuttle radar elevation of 2000, in the standard 1 x 1 degree HGT format. Outside 60 S to 60 N, and in a few US areas, the files are filled from other sources.
+How it is used: the chosen source is used for detailed terrain (zoom 11 and finer, about 60 m and better), which covers Line of sight and the area near a ground-wave station. Wider ground-wave areas still use Terrain Tiles so they don't pull gigabytes of files. Where the chosen source has no data (sea, or outside the US for 3DEP), Terrain Tiles fill in.
+The first time you check a path in a new area, the needed 1 x 1 degree squares are downloaded into the maps folder, which can take a while for 3DEP 10 m. After that they are read from the folder, with no internet needed. Press **Check path** or **Calculate** again after changing the source.
+All these sources are free to download in bulk: USGS data is public domain, Copernicus GLO-30 is free under the Copernicus licence (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA), and the AWS Terrain Tiles are open data.
+@@ Topographical Maps | Offline downloads
+## Downloading an area for offline use
+1. Press **Maps** at the top of the window.
+2. Under **What**, choose a map (USGS Topo or Toporama) or an elevation source.
+3. Under **Region**, choose Lower 48 states, Alaska, Hawaii, Canada or US + Canada, or choose **Box drawn on the map**, press **Draw box** and drag a box over the area on the small map.
+4. For maps, set **Most detail**: zoom 13 shows towns and roads. Zoom 14 and 15 (streets) are only allowed for small areas, under 250,000 tiles.
+5. Check the estimated size, then press **Download**. You can keep using the program while it runs. **Cancel** stops it; what was downloaded is kept, and pressing Download again carries on where it stopped.
+Rough sizes: USGS Topo for the Lower 48 to zoom 13, about 25 GB; Toporama for Canada to zoom 13, about 50-100 GB; Copernicus or SRTM elevation for the US + Canada, about 20-80 GB; USGS 3DEP 30 m for the US, about 45 GB; USGS 3DEP 10 m for the US, several hundred GB. The whole world is about 6 times more than the US + Canada.
+## Where it is kept and how to delete it
+- Everything goes in the **maps** folder beside OHRP.exe (for example D:\Programs\AD8MP\OHRP\maps): map tiles under maps\tiles, elevation files under maps\elevation.
+- The bottom of the Maps window lists what is stored, with the number of files and the size. Press **Delete** beside an item, or **Delete everything**, and confirm. Deleted maps and elevation are downloaded again if they are needed later.
+- Downloaded maps are used first, before the internet, so they show with no connection.
+- Only providers whose terms allow it can be downloaded in bulk: USGS, Natural Resources Canada, Copernicus and the AWS open data sets. OpenStreetMap, OpenTopoMap, MapTiler, Thunderforest and Esri do not allow it, so those are only kept for the areas you view.

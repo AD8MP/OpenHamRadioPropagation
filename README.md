@@ -22,7 +22,7 @@ Press **F1** in the program for the full help on the tab you're on.
 
 ### Updating
 
-Close OHRP and replace `OHRP.exe` with the new one. Your settings and saved setups are in the `settings` folder and are not touched.
+Close OHRP and replace `OHRP.exe` with the new one. Your settings and saved setups (in the `settings` folder) and downloaded maps (in the `maps` folder) are not touched.
 
 ## What it does
 
@@ -40,9 +40,14 @@ Close OHRP and replace `OHRP.exe` with the new one. Your settings and saved setu
 
 **Line of sight**
 - A terrain profile with earth curvature and the first Fresnel zone, a green / yellow / red verdict, and the worst obstruction.
-- Coverage shading for what each station can see.
+- Coverage shading for what each station can see, with A and B shading switched on or off separately.
 - Errs on the safe side: every terrain sample is checked, ridge tops are kept, and a trees/buildings height (starting at 30 ft) is added between the stations.
 - Find places by name, grid square or latitude and longitude, or click the map and drag the markers.
+
+**Maps and elevation** (the **Maps** button)
+- Topographical maps on every tab: USGS Topo (US), Toporama (Canada), MapTiler Outdoor, Thunderforest Outdoors and Esri World Topographic. MapTiler and Thunderforest need a free account key; the help explains how to sign up.
+- Choose the elevation data for the calculations: Terrain Tiles (default), USGS 3DEP 30 m or 10 m, Copernicus GLO-30 or SRTM.
+- Download an area (Lower 48, Alaska, Hawaii, Canada, US + Canada, or a box you draw) for offline use, where the provider allows it. Everything goes in the `maps` folder beside the program, and the Maps window shows what is stored and deletes it.
 
 **All tabs**
 - Saved setups.
@@ -86,7 +91,7 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j
 | `OpenHamRadioPropagation-Windows.zip` | The ready-to-run program for Windows |
 | `OpenHamRadioPropagation-Source.zip` | All the source in one download |
 | `src/core` | The propagation math, with no user interface: `skywave`, `groundwave`, `los`, `geo` |
-| `src/ui` | The three tabs, the map, downloads, saved setups, help and the splash screen |
+| `src/ui` | The three tabs, the map, the Maps window and offline downloads, elevation files, saved setups, help and the splash screen |
 | `src/platform` | The only Windows- or Linux-specific code: internet downloads, folders, opening links |
 | `resources` | Icon, splash picture, fonts, coastlines and the help text, all built into the program |
 | `tests` | Checks for the math |
@@ -96,13 +101,13 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j
 
 ## Your data and privacy
 
-Your settings and saved setups stay in the `settings` folder beside the program. Downloaded map and terrain tiles are cached in `%APPDATA%\AD8MP\OHRP\cache`, and you can delete that at any time.
+Your settings and saved setups stay in the `settings` folder beside the program. Map and terrain tiles you look at are cached in `%APPDATA%\AD8MP\OHRP\cache`, and you can delete that at any time. Areas you download for offline use, and elevation files, are in the `maps` folder beside the program; delete them from the **Maps** window.
 
 The program goes online only for these:
 - live ionosphere and solar data (prop.kc2g.com, NOAA SWPC),
 - soil moisture and place-name searches (Open-Meteo),
-- terrain (AWS Terrain Tiles),
-- map tiles (OpenTopoMap, OpenStreetMap, Esri).
+- terrain (AWS Terrain Tiles, and USGS 3DEP, Copernicus GLO-30 or SRTM files if you choose them),
+- map tiles (OpenTopoMap, OpenStreetMap, Esri, USGS, Natural Resources Canada, and MapTiler or Thunderforest with your own key).
 
 It sends only the map area or the place you typed.
 

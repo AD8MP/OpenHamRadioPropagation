@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(OHRP VERSION 1.6.0 LANGUAGES C CXX)
+project(OHRP VERSION 1.7.0 LANGUAGES C CXX)
 
 # Open Ham Radio Propagation: sky wave, ground wave and line of sight in one
 # native program. Standard C++17; the only platform-specific code lives in
@@ -58,7 +58,7 @@ set(OHRP_SOURCES
   src/main.cpp src/app.cpp
   src/ui/common.cpp src/ui/tilemap.cpp src/ui/fetch.cpp src/ui/coast.cpp
   src/ui/skywave_ui.cpp src/ui/groundwave_ui.cpp src/ui/los_ui.cpp src/ui/help.cpp
-  src/ui/stb_impl.cpp src/ui/setups.cpp src/ui/splash.cpp
+  src/ui/stb_impl.cpp src/ui/setups.cpp src/ui/splash.cpp src/ui/dem.cpp src/ui/maps.cpp
   ${EMBED_CPP})
 if(WIN32)
   list(APPEND OHRP_SOURCES src/platform/platform_win.cpp resources/ohrp.rc)

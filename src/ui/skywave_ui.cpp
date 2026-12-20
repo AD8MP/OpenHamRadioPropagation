@@ -329,7 +329,7 @@ private:
     bool optsOpen_ = false, pickerOpen_ = false;
     std::string mufOut_; bool mufBusy_ = false;
     bool rimDrag_ = false; double rimA_ = 0; bool panDrag_ = false; bool viewPressed_ = false; ImVec2 pressAt_;
-    ui::TileMap picker_{{&ui::TILE_OSM, &ui::TILE_TOPO}};
+    ui::TileMap picker_{ui::withTopoMaps({&ui::TILE_OSM, &ui::TILE_TOPO})};
     bool pickerFirst_ = true;
     int resGen_ = 0;
 
