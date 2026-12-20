@@ -33,7 +33,7 @@ struct Station { bool set = false; LatLon p; std::string label, query; };
 struct Coverage {
     unsigned tex = 0; int W = 0, H = 0;
     double s = 0, w = 0, n = 0, e = 0, rA = 0, rB = 0;
-    std::vector<uint8_t> px;
+    std::vector<uint8_t> mask;   // per pixel: bit 0 = A sees, bit 1 = B sees
 };
 
 class LosTab : public Tab {
@@ -52,7 +52,7 @@ private:
     double hA_ = 30, hB_ = 30, freq_ = 146.52, kf_ = 4.0 / 3, cover_ = 30;   // heights and cover in display units
     int covMode_ = 0;   // 0: bare line of sight, 1: also 60% of the first Fresnel zone clear (strict)
     bool feet_ = true;
-    bool covOn_ = false, covHi_ = false;
+    bool covOn_ = false, covHi_ = false, showA_ = true, showB_ = true;
     int covRange_ = 0;   // 0 auto, else km
     int opacity_ = 40;
     int mapLayer_ = 0;
@@ -68,6 +68,7 @@ private:
     bool fitPending_ = false, firstRun_ = true;
 
     double unit() const { return feet_ ? FT : 1; }
+    void paintCoverage();
     std::string fmtH(double m) const { return feet_ ? ui::thousands(m / FT) + " ft" : ui::thousands(m) + " m"; }
     static std::string fmtD(double m) { return fmt("%.1f km / %.1f mi", m / 1000, m / 1609.344); }
     void run();
@@ -84,14 +85,14 @@ void LosTab::loadState(const json& j) {
         str("locA", locA_, sizeof locA_); str("locB", locB_, sizeof locB_);
         hA_ = j.value("hA", hA_); hB_ = j.value("hB", hB_); freq_ = j.value("freq", freq_); kf_ = j.value("kf", kf_);
         feet_ = j.value("units", std::string("ft")) == "ft";
-        cover_ = j.contains("coverH") ? std::max(0.0, j.value("coverH", 30.0)) : (j.value("units", std::string("ft")) == "ft" ? 30.0 : 9.1); covMode_ = j.value("covTest", std::string("los")) == "fresnel" ? 1 : 0; covOn_ = j.value("covOn", covOn_); covHi_ = j.value("covDetail", std::string("n")) == "h";
+        cover_ = j.contains("coverH") ? std::max(0.0, j.value("coverH", 30.0)) : (j.value("units", std::string("ft")) == "ft" ? 30.0 : 9.1); covMode_ = j.value("covTest", std::string("los")) == "fresnel" ? 1 : 0; covOn_ = j.value("covOn", covOn_); showA_ = j.value("covA", true); showB_ = j.value("covB", true); covHi_ = j.value("covDetail", std::string("n")) == "h";
         covRange_ = j.value("covRange", 0); opacity_ = j.value("op", opacity_);
         map_.sourceIndex = std::max(0, std::min(1, j.value("layer", 0)));
     }
 }
 json LosTab::saveState() const {
     return {{"locA", locA_}, {"locB", locB_}, {"hA", hA_}, {"hB", hB_}, {"units", feet_ ? "ft" : "m"}, {"freq", freq_}, {"kf", kf_},
-            {"coverH", cover_}, {"covTest", covMode_ ? "fresnel" : "los"}, {"covOn", covOn_}, {"covRange", covRange_}, {"covDetail", covHi_ ? "h" : "n"}, {"op", opacity_}, {"layer", map_.sourceIndex}};
+            {"coverH", cover_}, {"covTest", covMode_ ? "fresnel" : "los"}, {"covOn", covOn_}, {"covA", showA_}, {"covB", showB_}, {"covRange", covRange_}, {"covDetail", covHi_ ? "h" : "n"}, {"op", opacity_}, {"layer", map_.sourceIndex}};
 }
 
 // Resolve both stations (lat/lon, grid or a place name), fetch terrain, analyse.
@@ -162,6 +163,23 @@ void LosTab::run() {
     });
 }
 
+// Colour the coverage mask for the stations switched on. The overlap colour is
+// used only when both A and B are shown.
+void LosTab::paintCoverage() {
+    ui::deleteTexture(cov_.tex); cov_.tex = 0;
+    if (cov_.W <= 0 || cov_.mask.size() != (size_t)cov_.W * cov_.H) return;
+    std::vector<uint8_t> px((size_t)cov_.W * cov_.H * 4, 0);
+    int on = (showA_ ? 1 : 0) | (showB_ ? 2 : 0);
+    for (size_t i = 0; i < cov_.mask.size(); i++) {
+        int m = cov_.mask[i] & on;
+        if (!m) continue;
+        uint8_t* d = &px[i * 4];
+        if (m == 3) { d[0] = 59; d[1] = 130; d[2] = 246; } else if (m == 1) { d[0] = 34; d[1] = 197; d[2] = 94; } else { d[0] = 250; d[1] = 204; d[2] = 21; }
+        d[3] = 255;
+    }
+    cov_.tex = ui::createTexture(px.data(), cov_.W, cov_.H, false);
+}
+
 // Viewshed shading around both stations.
 void LosTab::coverage() {
     int g = ++covGen_;
@@ -209,16 +227,12 @@ void LosTab::coverage() {
             int W = hi ? 1200 : 800;
             int H = std::max(50, std::min(1400, (int)std::lround(W * (ys - yn) / ((e - w) / 360))));
             cov->W = W; cov->H = H; cov->s = s; cov->n = n; cov->w = w; cov->e = e; cov->rA = rA; cov->rB = rB;
-            cov->px.assign((size_t)W * H * 4, 0);
+            cov->mask.assign((size_t)W * H, 0);
             for (int y = 0; y < H; y++) {
                 double lat = ui::mercLat(yn + (y + 0.5) / H * (ys - yn));
                 for (int x = 0; x < W; x++) {
                     LatLon q{lat, w + (x + 0.5) / W * (e - w)};
-                    bool a = vA.seen(q), b = vB.seen(q);
-                    if (!a && !b) continue;
-                    uint8_t* d = &cov->px[((size_t)y * W + x) * 4];
-                    if (a && b) { d[0] = 59; d[1] = 130; d[2] = 246; } else if (a) { d[0] = 34; d[1] = 197; d[2] = 94; } else { d[0] = 250; d[1] = 204; d[2] = 21; }
-                    d[3] = 255;
+                    cov->mask[(size_t)y * W + x] = (vA.seen(q) ? 1 : 0) | (vB.seen(q) ? 2 : 0);
                 }
             }
         }
@@ -228,8 +242,8 @@ void LosTab::coverage() {
             if (!ok) { covMsg_ = "Coverage: " + err; return; }
             ui::deleteTexture(cov_.tex);
             cov_ = *cov;
-            cov_.tex = ui::createTexture(cov_.px.data(), cov_.W, cov_.H, false);
-            cov_.px.clear(); cov_.px.shrink_to_fit();
+            cov_.tex = 0;
+            paintCoverage();
             covMsg_ = "Coverage radius A " + fmtD(cov_.rA) + ", B " + fmtD(cov_.rB) + ". Receiving antenna assumed at the other station's height.";
         });
     });
@@ -327,12 +341,18 @@ void LosTab::drawControls() {
     {
         ImDrawList* d = ImGui::GetWindowDrawList();
         auto sw = [&](ImU32 c, const char* t) {
-            ImVec2 p = ImGui::GetCursorScreenPos(); float s = ImGui::GetTextLineHeight();
-            d->AddRectFilled(ImVec2(p.x, p.y + 3), ImVec2(p.x + s - 6, p.y + s - 3), c, 2);
-            ImGui::Dummy(ImVec2(s - 4, s)); ImGui::SameLine(); ImGui::TextUnformatted(t); ImGui::SameLine(0, 14);
+            ImVec2 p = ImGui::GetCursorScreenPos(); float s = ImGui::GetTextLineHeight(), fh = ImGui::GetFrameHeight();
+            float cy = p.y + fh / 2, h = (s - 6) / 2;
+            d->AddRectFilled(ImVec2(p.x, cy - h), ImVec2(p.x + s - 6, cy + h), c, 2);
+            ImGui::Dummy(ImVec2(s - 4, fh)); ImGui::SameLine(); ImGui::AlignTextToFramePadding(); ImGui::TextUnformatted(t); ImGui::SameLine(0, 14);
         };
-        sw(IM_COL32(34, 197, 94, 255), "A sees"); sw(IM_COL32(250, 204, 21, 255), "B sees"); sw(IM_COL32(59, 130, 246, 255), "Both see");
+        bool ch = false;
+        ch |= ImGui::Checkbox("##showA", &showA_); ImGui::SameLine(); sw(IM_COL32(34, 197, 94, 255), "A sees");
+        ch |= ImGui::Checkbox("##showB", &showB_); ImGui::SameLine(); sw(IM_COL32(250, 204, 21, 255), "B sees");
+        if (showA_ && showB_) sw(IM_COL32(59, 130, 246, 255), "Both see");
         ImGui::NewLine();
+        ui::helpMarker("Untick A or B to hide that station's shading. The blue overlap is shown only while both are ticked.");
+        if (ch) { markStateDirty(); paintCoverage(); }
     }
     if (!covMsg_.empty()) ui::wrappedMuted(covMsg_.c_str());
     ImGui::Spacing();
@@ -454,9 +474,15 @@ void LosTab::drawMap(ImVec2 size) {
     if (covOn_ && cov_.tex) {
         ImVec2 o = map_.origin(), sz = map_.size();
         ImVec2 p(o.x + 10, o.y + sz.y - 60);
-        dl->AddRectFilled(p, ImVec2(p.x + 230, p.y + 24), IM_COL32(255, 255, 255, 220), 4);
+        std::vector<std::pair<ImU32, const char*>> items;
+        if (showA_) items.push_back({IM_COL32(34, 197, 94, 255), "A sees"});
+        if (showB_) items.push_back({IM_COL32(250, 204, 21, 255), "B sees"});
+        if (showA_ && showB_) items.push_back({IM_COL32(59, 130, 246, 255), "Both"});
+        float lw2 = 8;
+        for (auto& it : items) lw2 += 20 + ImGui::CalcTextSize(it.second).x + 10;
+        if (!items.empty()) dl->AddRectFilled(p, ImVec2(p.x + lw2, p.y + 24), IM_COL32(255, 255, 255, 220), 4);
         float x = p.x + 8;
-        for (auto [c, t] : std::vector<std::pair<ImU32, const char*>>{{IM_COL32(34, 197, 94, 255), "A sees"}, {IM_COL32(250, 204, 21, 255), "B sees"}, {IM_COL32(59, 130, 246, 255), "Both"}}) {
+        for (auto [c, t] : items) {
             dl->AddRectFilled(ImVec2(x, p.y + 7), ImVec2(x + 12, p.y + 17), c, 2);
             dl->AddText(ImVec2(x + 16, p.y + 4), IM_COL32(30, 30, 30, 255), t);
             x += 20 + ImGui::CalcTextSize(t).x + 10;

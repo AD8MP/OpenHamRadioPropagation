@@ -27,6 +27,6 @@ bool writeFile(const std::string& path, const std::string& data);
 bool makeDirs(const std::string& path);
 std::string joinPath(const std::string& a, const std::string& b);
 
-constexpr const char* USER_AGENT = "OHRP/1.5 (Open Ham Radio Propagation; +https://github.com/AD8MP/OpenHamRadioPropagation)";
+constexpr const char* USER_AGENT = "OHRP/1.6 (Open Ham Radio Propagation; +https://github.com/AD8MP/OpenHamRadioPropagation)";
 
 } // namespace ohrp::platform

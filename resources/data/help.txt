@@ -396,7 +396,8 @@ The program needs an internet connection for maps, elevation data and place name
 - **Green:** Station A has line of sight to this area.
 - **Yellow:** Station B has line of sight to this area.
 - **Blue:** both stations do, so it may suit a relay or repeater.
-Shading for each station assumes the antenna at the far end is as high as the other station's antenna. It checks line of sight only, not Fresnel clearance.
+Untick **A sees** or **B sees** under the shading settings to hide that station's shading. Blue overlap is shown only while both are ticked.
+Shading for each station assumes the antenna at the far end is as high as the other station's antenna. It checks line of sight only, unless **Shading counts** is set to 60% Fresnel clear.
 ### Terrain profile
 The chart below the map is a side view of the path from A to B. Terrain is raised to include the curve of the earth, so the radio beam can be drawn as a straight line. The shaded shape around the beam is the first Fresnel zone, and red dots mark ground that rises above the beam.
 ### What the program does not include
