@@ -513,3 +513,104 @@ Rough sizes: USGS Topo for the Lower 48 to zoom 13, about 25 GB; Toporama for Ca
 - The bottom of the Maps window lists what is stored, with the number of files and the size. Press **Delete** beside an item, or **Delete everything**, and confirm. Deleted maps and elevation are downloaded again if they are needed later.
 - Downloaded maps are used first, before the internet, so they show with no connection.
 - Only providers whose terms allow it can be downloaded in bulk: USGS, Natural Resources Canada, Copernicus and the AWS open data sets. OpenStreetMap, OpenTopoMap, MapTiler, Thunderforest and Esri do not allow it, so those are only kept for the areas you view.
+@@ The Veracity of the OHRP | Overview
+## The Veracity of the OHRP
+This section states what each calculation in OHRP is based on, what published sources say about the accuracy of those methods and data, and what tests were run on OHRP itself. Every figure below comes from the source named beside it, or from a test whose files are in the program's source under **tests/validation**.
+## What kind of results OHRP gives
+- All three calculators give a prediction for one set of inputs. Real signals vary from minute to minute, day to day and place to place. The sources below give the size of those variations.
+- The calculations were carried over from AD8MP's earlier programs HFProp (sky wave), HFGroundwave (ground wave) and LineofSight (line of sight). The rewritten C++ code was checked against the originals: sky-wave ray results agree to about 0.1%, and ground-wave field strength agrees to within 3 x 10^-13 dB.
+- Pages in this section: Sky wave, Ground wave, Line of sight, Terrain data, Tests run on OHRP, Sources.
+@@ The Veracity of the OHRP | Sky wave
+## What OHRP's sky-wave calculation does
+- Rays are traced in two dimensions along the great circle with the Haselgrove ray equations (4th-order Runge-Kutta steps) through an electron-density profile built from Chapman layers for D, E, F1 and F2.
+- The layer critical frequencies come from OHRP's own empirical formulas driven by the sun's position and the smoothed sunspot number derived from the solar flux you enter. They are not the CCIR or URSI coefficient maps that ITU-R P.1239 and the International Reference Ionosphere (IRI) use. With **Live ionosonde** or **My values**, the F2 layer is scaled to the measured or entered foF2 (and hmF2 from M(3000)F2 by the Bradley and Dudeney method used in ITU-R P.533).
+- The refractive index has no geomagnetic field term. The ordinary and extraordinary waves are therefore not separated, and sideways (lateral) deviation of rays is not calculated.
+- Absorption uses a collision-frequency profile with height; each ground reflection adds a fixed 2 dB; spreading loss is free-space loss over the traced path length. Noise uses the ITU-R P.372 man-made and galactic noise medians.
+- Sporadic E is included only when you switch it on and give foEs and its position. Spread F, polar-cap absorption, auroral and equatorial irregularities, and multipath fading are not modelled.
+## Published facts about these effects
+| Effect | What the source says | Source |
+| Day-to-day variability of the F2 layer | At medium solar activity the peak electron density NmF2 varies from day to day with a standard deviation of about 20% by day and 33% by night. (foF2 is proportional to the square root of NmF2.) | Rishbeth and Mendillo (2001) |
+| Geomagnetic splitting | With a field of 0.5 gauss the gyrofrequency is about 1.4 MHz, and the ordinary and extraordinary critical frequencies differ by about half of it, about 0.7 MHz. | AFRL Handbook of Geophysics (1985), ch. 10, sec. 10.1.1.2 |
+| Sporadic E | An Es layer can appear suddenly; attempts to correlate it with geomagnetic indices have had limited success. | AFRL Handbook of Geophysics (1985), ch. 10 |
+| The ITU-R HF method | ITU-R P.533 applies to 2-30 MHz; tests against ITU-R Data Bank D1 showed its accuracy comparable to more complex methods. It warns that equatorial evening predictions may be distorted by ionospheric instabilities it does not fully account for. P.533 gives no single error figure. | ITU-R P.533-12 |
+| Man-made noise | Median noise follows Fam = c - d log f. The upper decile is 10.6 dB above the median over time in residential areas (11.0 city, 9.2 rural), the lower decile 5.3 dB below (6.7 city, 4.6 rural), and the location decile is 5.8 dB (8.4 city, 6.8 rural). | ITU-R P.372-16, sec. 6.1.1, tables 1 and 2 |
+## Test: OHRP's ionosphere compared with the IRI
+OHRP's model foF2 was compared with the IRI monthly median foF2 (PyIRI 0.1.7, URSI coefficients) at 14,976 points: latitudes 60 S to 60 N every 10 degrees, longitudes every 30 degrees, every 2 hours UT, on the 15th of March, June, September and December, at solar flux 70 and 150, Kp 2.
+| Points | Mean difference (OHRP minus IRI) | RMS difference | Points within 20% |
+| All | -9.3% | 27.3% | 56% |
+| Day (sun zenith angle under 84 degrees) | -6.3% | 17.6% | 74% |
+| Night (over 96 degrees) | -12.5% | 34.2% | 40% |
+| Low latitudes (0-20 degrees) | -22.2% | 31.3% | 42% |
+| Mid latitudes (20-50 degrees) | -4.7% | 24.9% | 63% |
+| High latitudes (50-60 degrees) | +8.9% | 23.1% | 68% |
+The mean absolute difference was 1.38 MHz. In daytime OHRP's foE was 7.8% higher than the IRI on average (RMS 10.8%), and OHRP's hmF2 was 15 km higher on average (RMS 51 km). The IRI is itself a monthly median model, so this test compares two models, not OHRP with measurements. With **Live ionosonde** or **My values**, OHRP's F2 layer is scaled to the measured value and this model difference does not apply near that ionosonde.
+@@ The Veracity of the OHRP | Ground wave
+## What OHRP's ground-wave calculation does
+- Smooth-earth ground-wave field strength for a 1 kW short vertical monopole, the reference used by ITU-R P.368: the Sommerfeld-Norton flat-earth solution near the antenna and the Bremmer residue series (with Fock functions) beyond, with an effective earth radius of 8,500 km (4/3 of the real radius).
+- Mixed land and water paths use Millington's method (ITU-R P.368 Annex 2). Ground constants come from live soil moisture and temperature (Open-Meteo) mapped to ITU-R P.527 ground classes, or the class you choose.
+- Additions outside the P.368 smooth-earth conditions: Norton height gain for antennas above ground, and Bullington knife-edge hill loss from the terrain (ITU-R P.526).
+- Sky wave is not included in the ground-wave tab.
+## What ITU-R P.368 states
+| Topic | What the source says | Source |
+| Range | 10 kHz to 30 MHz. | ITU-R P.368-10 |
+| Conditions | A smooth homogeneous spherical earth, antennas on or near the ground, refractive index decreasing linearly with height. Not to be used where the receiving antenna is well above the ground, or where ionospheric reflections are not negligible. | ITU-R P.368-10, recommends 2-3 and Annex 1 |
+| Accuracy of the curves | The total field is accurate to within 1 dB when kr is greater than about 10; within 0.1 dB for sea and wet ground; and within 1 dB for conductivity above 10^-3 S/m. | ITU-R P.368-10, note 3 |
+| Variation between nearby places | Log-normal with a standard deviation of 3-4 dB. | ITU-R P.368-10, note 2 |
+| Seasonal variation | Winter to summer differences of 5-15 dB at 500-1000 kHz. | ITU-R P.368-10, note 2 |
+| Mixed paths | The Millington method is the most accurate available and satisfies reciprocity. | ITU-R P.368-10, Annex 2 |
+## Test: OHRP compared with the NTIA/ITS LF/MF model
+OHRP's smooth-earth field strength was compared with the NTIA/ITS LF/MF propagation model (open-source C++ from NTIA's Institute for Telecommunication Sciences, which predicts 0.01-30 MHz over a smooth earth), for 1 kW, antennas at ground level, vertical polarisation, surface refractivity 315 N-units. Grounds: sea water (5 S/m, er 70), wet (0.01 S/m, 22), medium (0.003 S/m, 13), dry (0.001 S/m, 7) and very dry (0.0003 S/m, 4). Frequencies 0.5, 1.0, 1.9, 3.7, 7.15, 14.2 and 28.5 MHz. Distances 10, 30, 100, 300 and 1000 km.
+- Of the 131 cases with a field stronger than -20 dB(uV/m), the mean absolute difference was 0.16 dB and the largest was 1.13 dB.
+- Larger differences (up to 4.7 dB) occurred only at fields far below -20 dB(uV/m), at 1000 km on the higher bands.
+- The hill loss, height gain and soil-moisture parts of OHRP are outside both models and were not part of this test.
+@@ The Veracity of the OHRP | Line of sight
+## What OHRP's line-of-sight calculation does
+- A terrain profile between the stations with earth curvature for the k-factor you choose (4/3 by default), the radius of the first Fresnel zone at each point, and the clearance of the straight line between the antennas.
+- Verdict: green when at least 60% of the first Fresnel zone is clear everywhere, yellow when the line is clear but less than 60% of the zone is, red when terrain blocks the line.
+- Every terrain sample along the path is checked, using the highest of the four surrounding elevation values, and the Trees / buildings height is added between the stations.
+- Coverage shading scans outward from each station along radial lines and marks the places that can see the station (or, in strict mode, that also clear 60% of the Fresnel zone).
+- Path loss shown is free-space loss plus the knife-edge diffraction loss J(v) of ITU-R P.526 at the worst obstruction. Tropospheric ducting, rain, reflections and building clutter beyond the height you enter are not modelled.
+## Published facts about these effects
+| Topic | What the source says | Source |
+| Fresnel clearance | Free-space conditions need clearance of at least 60% of the radius of the first Fresnel zone. | ITU-R P.530-18, sec. 2.2.2 |
+| k-factor | The median k is about 4/3 in a standard atmosphere and changes with refractive conditions. For planning, the value exceeded for 99.9% of the worst month is ke = 157 / (144 + 2670/d) with d in km: about 0.38 at 10 km, 0.67 at 30 km and 0.92 at 100 km. | ITU-R P.530-18, sec. 2.2 and eq. 4 |
+| Bullington knife-edge | For obstructing terrain other than a true single knife-edge, the Bullington knife-edge loss is generally an underestimate of diffraction loss. | ITU-R P.526-16, sec. 4.6.2 |
+| Clutter | Where there is urbanisation or tree cover, adding a representative clutter height to bare-earth heights (not at the terminals) usually improves accuracy. | ITU-R P.526-16, sec. 4.5 |
+| Profile spacing | Large gaps between profile points can cause significant errors, even over flat terrain. | ITU-R P.526-16, sec. 4.5 |
+@@ The Veracity of the OHRP | Terrain data
+## Accuracy of the elevation data
+The line-of-sight verdict and coverage, and the ground-wave terrain, depend on the elevation data chosen under **Maps > Elevation data**.
+| Data | Type | Published vertical accuracy | Source |
+| SRTM (2000) | Radar surface model | Mission requirement 16 m (90%). Measured absolute height error (90%): North America 9.0 m, Eurasia 6.2 m, South America 6.2 m, Australia 6.0 m, Africa 5.6 m. Measured absolute position error (90%), North America: 12.6 m. | Rodriguez et al. (2006) |
+| Copernicus GLO-30 | Surface model (includes buildings, infrastructure and vegetation) | Specification under 4 m (90%). Validated LE90: 2.57 m globally, 1.92 m excluding Greenland and Antarctica. | Copernicus DEM Product Handbook, tables 1 and 12 |
+| USGS 3DEP 1/3 arc-second | Bare earth, mostly lidar | About 0.82 m RMSE (2022, about 25,000 NOAA OPUS points); 1.55 m in a 2013 test. | USGS 3DEP vertical accuracy FAQ |
+| Terrain Tiles (default) | Blend of SRTM, 3DEP, GMTED2010, ETOPO1 and regional national data | No single accuracy figure is published; it follows the source used at each place. | Tilezen joerd attribution |
+- A surface model (SRTM, Copernicus) includes some trees and buildings in the height; a bare-earth model (3DEP) does not, which is what the Trees / buildings allowance is for.
+- Map pictures (OpenStreetMap, USGS Topo and others) are only a background and are not used in any calculation.
+@@ The Veracity of the OHRP | Tests run on OHRP
+## Tests in the program's source
+| Test | Result |
+| Port check against HFProp (sky wave) | Ray results agree to about 0.1%. |
+| Port check against HFGroundwave (ground wave) | Field strength agrees to within 3 x 10^-13 dB. |
+| Ground wave against the NTIA/ITS LF/MF model | 131 cases above -20 dB(uV/m): mean absolute difference 0.16 dB, largest 1.13 dB. File: tests/validation/groundwave_vs_ntia_lfmf.csv |
+| Sky-wave ionosphere against the IRI (PyIRI 0.1.7, URSI) | 14,976 points: foF2 mean difference -9.3%, RMS 27.3% (day RMS 17.6%, night RMS 34.2%). File: tests/validation/skywave_ionosphere_vs_iri.csv |
+| Line-of-sight coverage against the path check | Built-in test (ohrp_tests): on 40 random terrain profiles, with and without a Trees / buildings height and in both shading modes, the coverage shading and the A-to-B path check gave the same answer at every point. |
+| Elevation file readers | USGS 3DEP 30 m, Copernicus GLO-30 and SRTM files read by OHRP gave heights within 3.9 m of each other at four test points in the 39-40 N, 104-105 W square (Denver, Colorado). |
+These tests compare OHRP with other models and with its own earlier versions. No comparison with on-air signal measurements was made for this section.
+@@ The Veracity of the OHRP | Sources
+| Source | Link |
+| Rishbeth, H. and Mendillo, M. (2001), Patterns of F2-layer variability, Journal of Atmospheric and Solar-Terrestrial Physics 63(15), 1661-1680 | [eprints.soton.ac.uk/9167](https://eprints.soton.ac.uk/9167) |
+| Air Force Geophysics Laboratory (1985), Handbook of Geophysics and the Space Environment, chapter 10, Ionospheric radio wave propagation | [ngdc.noaa.gov (PDF)](https://www.ngdc.noaa.gov/stp/space-weather/online-publications/miscellaneous/afrl_publications/handbook_1985/Chptr10.pdf) |
+| ITU-R P.533-12, Method for the prediction of the performance of HF circuits | [itu.int](https://www.itu.int/rec/R-REC-P.533/en) |
+| ITU-R P.372-16, Radio noise | [itu.int](https://www.itu.int/rec/R-REC-P.372/en) |
+| ITU-R P.368-10, Ground-wave propagation prediction method for frequencies between 10 kHz and 30 MHz | [itu.int](https://www.itu.int/rec/R-REC-P.368/en) |
+| ITU-R P.527, Electrical characteristics of the surface of the Earth | [itu.int](https://www.itu.int/rec/R-REC-P.527/en) |
+| ITU-R P.526-16, Propagation by diffraction | [itu.int](https://www.itu.int/rec/R-REC-P.526/en) |
+| ITU-R P.530-18, Propagation data and prediction methods required for the design of terrestrial line-of-sight systems | [itu.int](https://www.itu.int/rec/R-REC-P.530/en) |
+| ITU-R P.1239, ITU-R reference ionospheric characteristics | [itu.int](https://www.itu.int/rec/R-REC-P.1239/en) |
+| NTIA/ITS Low Frequency / Medium Frequency (LF/MF) Propagation Model | [github.com/NTIA/LFMF](https://github.com/NTIA/LFMF) |
+| PyIRI, Python implementation of the International Reference Ionosphere | [pypi.org/project/PyIRI](https://pypi.org/project/PyIRI/) |
+| Rodriguez, E. et al. (2006), A global assessment of the SRTM performance, Photogrammetric Engineering & Remote Sensing 72(3), 249-260 | [doi.org/10.14358/PERS.72.3.249](https://doi.org/10.14358/PERS.72.3.249) |
+| Copernicus DEM Product Handbook (GEO1988-CopernicusDEM-SPE-002, issue 5.0) | [dataspace.copernicus.eu (PDF)](https://dataspace.copernicus.eu/sites/default/files/media/files/2024-06/geo1988-copernicusdem-spe-002_producthandbook_i5.0.pdf) |
+| USGS, What is the vertical accuracy of the 3D Elevation Program (3DEP) DEMs? | [usgs.gov](https://www.usgs.gov/faqs/what-vertical-accuracy-seamless-3dep-dems) |
+| Tilezen joerd, terrain tile data attribution | [github.com/tilezen/joerd](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) |
