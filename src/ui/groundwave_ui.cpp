@@ -478,8 +478,8 @@ std::shared_ptr<Result> compute(const Area& A, const Inputs& in) {
     int cHome = c0 >= 5 ? 2 : c0;
     const GroundClass& G = CLASSES[cHome];
     std::string cn = G.name; for (auto& ch : cn) ch = (char)std::tolower((unsigned char)ch);
-    r->chartSub = fmt("Over uniform %s (\xCF\x83 %g S/m, \xCE\xB5r %g), the ground at your station, with your power and antennas, TX %.0f m above surrounding terrain%s, RX %g m, no hills. Selected band in bold.",
-                      cn.c_str(), G.sigma, G.epsr, r->T.meanHtx, r->T.on ? " (average)" : "", r->T.hr);
+    r->chartSub = fmt("Over uniform %s (\xCF\x83 %g S/m, \xCE\xB5r %g), the ground at your station, with your power and antennas, TX %s above surrounding terrain%s, RX %s, no hills. Selected band in bold.",
+                      cn.c_str(), G.sigma, G.epsr, ui::fmtHeight(r->T.meanHtx).c_str(), r->T.on ? " (average)" : "", ui::fmtHeight(r->T.hr).c_str());
     for (int bi = 0; bi < 11; bi++) {
         const GwBand& b = GW_BANDS[bi];
         double bf = bi == GW_AM ? (in.band == GW_AM ? in.fMHz : b.mhz) : b.mhz;
@@ -501,15 +501,15 @@ std::shared_ptr<Result> compute(const Area& A, const Inputs& in) {
     auto& C = r->cond;
     C.push_back({"Soil moisture near station (3-9 cm)", home ? fmt("%.3f m\xC2\xB3/m\xC2\xB3", home->m) : "-"});
     C.push_back({"Soil temperature near station", home && std::isfinite(home->t) ? fmt("%.1f \xC2\xB0""C%s", home->t, home->t < -1 ? " (frozen)" : "") : "-"});
-    C.push_back({"Snow depth near station", home && std::isfinite(home->snow) ? fmt("%.0f cm", home->snow * 100) : "-"});
+    C.push_back({"Snow depth near station", home && std::isfinite(home->snow) ? (ui::imperial() ? fmt("%.0f in", home->snow * 39.37) : fmt("%.0f cm", home->snow * 100)) : "-"});
     C.push_back({"Ground used at station", fmt("%s, \xCF\x83 %g S/m, \xCE\xB5r %g%s", CLASSES[cH].name, CLASSES[cH].sigma, CLASSES[cH].epsr, in.soil >= 0 ? " (manual)" : "")});
     C.push_back({"Soil samples in area", A.soil.empty() ? "-" : fmt("%d land / %d points", (int)A.good.size(), (int)A.soil.size())});
     C.push_back({"Map area: land / lake / sea", fmt("%.0f%% / %.0f%% / %.0f%%", l / tot * 100, w / tot * 100, s / tot * 100)});
-    C.push_back({"Station ground elevation", std::isfinite(r->T.zsAuto) ? fmt("%.0f m", r->T.zsAuto) + (std::isfinite(in.selev) ? fmt(" (using %.0f m entered)", r->T.zs) : "") : "-"});
-    C.push_back({"Mean terrain 3-15 km around station", std::isfinite(r->T.ringAvg) ? fmt("%.0f m", r->T.ringAvg) : "-"});
-    C.push_back({"TX effective height (average of 16 bearings)", fmt("%.0f m%s", r->T.meanHtx, r->T.on ? "" : " (terrain off)")});
-    C.push_back({"Elevation resolution", A.M ? fmt("~%.0f m over map, ~%.0f m near station", 40075016 * std::cos(S.lat * D2R) / (256 * std::pow(2, A.M->zoom())),
-                                                  40075016 * std::cos(S.lat * D2R) / (256 * std::pow(2, A.MF->zoom()))) : "-"});
+    C.push_back({"Station ground elevation", std::isfinite(r->T.zsAuto) ? ui::fmtHeight(r->T.zsAuto) + (std::isfinite(in.selev) ? " (using " + ui::fmtHeight(r->T.zs) + " entered)" : "") : "-"});
+    C.push_back({ui::imperial() ? "Mean terrain 2-9 mi around station" : "Mean terrain 3-15 km around station", std::isfinite(r->T.ringAvg) ? ui::fmtHeight(r->T.ringAvg) : "-"});
+    C.push_back({"TX effective height (average of 16 bearings)", ui::fmtHeight(r->T.meanHtx) + (r->T.on ? "" : " (terrain off)")});
+    C.push_back({"Elevation resolution", A.M ? "~" + ui::fmtHeight(40075016 * std::cos(S.lat * D2R) / (256 * std::pow(2, A.M->zoom()))) + " over map, ~" +
+                                                  ui::fmtHeight(40075016 * std::cos(S.lat * D2R) / (256 * std::pow(2, A.MF->zoom()))) + " near station" : "-"});
     std::string nz = NOISE_ENV[in.noise].name; for (auto& ch : nz) ch = (char)std::tolower((unsigned char)ch);
     C.push_back({"Man-made noise Fam (" + nz + ")", fmt("%.1f dB", bud.fam)});
     C.push_back({"Noise floor at your receiver", sTxt(bud.N + bud.rx) + fmt(" (%.0f dBm in %g Hz)", bud.N + bud.rx, GW_MODES[in.mode].bw)});
@@ -548,6 +548,7 @@ private:
     ui::SetupStore setups_{"groundwave", "name, e.g. Home 80 m"};
 
     void run();
+    bool lastImp_ = ui::imperial();
     void later() { pendingRun_ = ImGui::GetTime() + 0.25; markStateDirty(); }
     void changed() { markStateDirty(); run(); }
     Inputs inputs() const;
@@ -561,6 +562,11 @@ void GroundWaveTab::loadState(const json& j) {
     if (!j.is_object()) return;
     auto str = [&](const char* k, char* buf, size_t n) { if (j.contains(k) && j[k].is_string()) std::snprintf(buf, n, "%s", j[k].get<std::string>().c_str()); };
     str("grid", grid_, sizeof grid_); str("selev", selev_, sizeof selev_);
+    {   // stored in metres; shown in the chosen units
+        char* end = nullptr; double v = std::strtod(selev_, &end);
+        if (selev_[0] && end && *end == 0 && std::isfinite(v)) std::snprintf(selev_, sizeof selev_, "%.0f", ui::mToH(v));
+        lastImp_ = ui::imperial();
+    }
     auto idx = [&](const char* k, int& v, int n) { if (j.contains(k) && j[k].is_number_integer()) v = std::max(0, std::min(n - 1, j[k].get<int>())); };
     idx("band", band_, 11); idx("disp", disp_, 3); idx("range", range_, 5); idx("txant", txAnt_, 5); idx("rxant", rxAnt_, 5);
     idx("noise", noise_, 4); idx("mode", mode_, 5);
@@ -570,7 +576,9 @@ void GroundWaveTab::loadState(const json& j) {
     map_.sourceIndex = std::max(0, std::min(7, j.value("layer", 0)));
 }
 json GroundWaveTab::saveState() const {
-    return {{"grid", grid_}, {"selev", selev_}, {"band", band_}, {"amKhz", amKhz_}, {"disp", disp_}, {"range", range_}, {"txant", txAnt_}, {"rxant", rxAnt_},
+    std::string se;
+    { char* end = nullptr; double v = std::strtod(selev_, &end); if (selev_[0] && end && *end == 0 && std::isfinite(v)) se = fmt("%.0f", ui::hToM(v)); }
+    return {{"grid", grid_}, {"selev", se}, {"band", band_}, {"amKhz", amKhz_}, {"disp", disp_}, {"range", range_}, {"txant", txAnt_}, {"rxant", rxAnt_},
             {"noise", noise_}, {"mode", mode_}, {"soil", soil_}, {"pwr", pwr_}, {"coax", coax_}, {"tah", tah_}, {"rah", rah_},
             {"terrain", terrain_}, {"showgrid", showGrid_}, {"full", full_}, {"layer", map_.sourceIndex}};
 }
@@ -584,7 +592,7 @@ Inputs GroundWaveTab::inputs() const {
     std::string se = selev_;
     char* end = nullptr;
     double v = std::strtod(se.c_str(), &end);
-    in.selev = (!se.empty() && end && *end == 0 && std::isfinite(v)) ? v : NAN;
+    in.selev = (!se.empty() && end && *end == 0 && std::isfinite(v)) ? ui::hToM(v) : NAN;   // typed in the chosen units
     in.terrain = terrain_; in.txAnt = txAnt_; in.rxAnt = rxAnt_; in.soil = soil_; in.noise = noise_; in.mode = mode_;
     return in;
 }
@@ -661,7 +669,8 @@ void GroundWaveTab::drawControls() {
             later();
         }
         ImGui::SameLine(); ImGui::TextUnformatted("kHz");
-        if (sel) { ImGui::PushFont(ui::fonts().small); ui::wrappedMuted("AM broadcast: 530-1700 kHz. At night sky wave also arrives beyond ~150 km and is not shown here."); ImGui::PopFont(); }
+        if (sel) { ImGui::PushFont(ui::fonts().small); ui::wrappedMuted(ui::imperial() ? "AM broadcast: 530-1700 kHz. At night sky wave also arrives beyond ~90 mi and is not shown here."
+                                                                                          : "AM broadcast: 530-1700 kHz. At night sky wave also arrives beyond ~150 km and is not shown here."); ImGui::PopFont(); }
     }
     ImGui::Spacing();
 
@@ -678,10 +687,16 @@ void GroundWaveTab::drawControls() {
         if (ImGui::InputDouble(id, &v, 0, 0, f)) later();
     };
     pair("##p1", [&] { num("TX power (W)", "##pwr", pwr_, "%g"); }, [&] { num("Feedline loss (dB)", "##coax", coax_, "%g"); });
-    pair("##p2", [&] { num("TX ant. height (m)", "##tah", tah_, "%g"); }, [&] { num("RX ant. height (m)", "##rah", rah_, "%g"); });
+    auto numH = [&](const char* lab, const char* id, double& vm) {   // stored in metres, shown in the chosen units
+        label(fmt("%s (%s)", lab, ui::heightUnit()).c_str());
+        ImGui::SetNextItemWidth(-FLT_MIN);
+        double v = std::round(ui::mToH(vm) * 10) / 10;
+        if (ImGui::InputDouble(id, &v, 0, 0, "%g")) { vm = ui::hToM(v); later(); }
+    };
+    pair("##p2", [&] { numH("TX ant. height", "##tah", tah_); }, [&] { numH("RX ant. height", "##rah", rah_); });
     pair("##p3",
          [&] {
-             label("Station elev. (m)");
+             label(ui::imperial() ? "Station elev. (ft)" : "Station elev. (m)");
              ImGui::SetNextItemWidth(-FLT_MIN);
              if (ImGui::InputTextWithHint("##selev", "auto", selev_, sizeof selev_, ImGuiInputTextFlags_CharsScientific)) later();
          },
@@ -710,7 +725,7 @@ void GroundWaveTab::drawControls() {
     hint("Auto uses live soil moisture and frost, plus coastline and lake outlines.");
     pair("##p4", [&] { combo("Noise site", "##noise", noise_, 4, [](int i) { return std::string(NOISE_ENV[i].name); }); },
          [&] { combo("Mode", "##mode", mode_, 5, [](int i) { return std::string(GW_MODES[i].name); }); });
-    combo("Map radius", "##range", range_, 5, [](int i) { return fmt("%d km", RANGES[i]); });
+    combo("Map radius", "##range", range_, 5, [](int i) { return ui::fmtDist(RANGES[i]); });
     ImGui::Spacing();
 
     label("Display");
@@ -780,14 +795,14 @@ void GroundWaveTab::drawMap(ImVec2 size) {
             LatLon h = map_.hoverLL;
             double d = hav(S.lat, S.lon, h.lat, h.lon);
             std::string g = gridTxt(h.lat, h.lon);
-            if (d > r->in.R * 1.4) { lines = {fmt("%s - %.0f km", g.c_str(), d), "Outside the computed area."}; }
+            if (d > r->in.R * 1.4) { lines = {g + " - " + ui::fmtDist(d), "Outside the computed area."}; }
             else {
                 std::vector<double> PD, PZ;
                 PathOut p = pathField(*A, S, h.lat, h.lon, std::max(d, 0.3), r->tabs, r->manual, true, r->T, PD, PZ);
                 double dbm = p.e + r->bud.k + r->bud.rx, sn = dbm - r->bud.rx - r->bud.N;
                 ok = sn >= r->bud.thr;
                 big = sTxt(dbm);
-                lines.push_back(fmt("%s - %.0f km / %.0f mi - %.0f\xC2\xB0", g.c_str(), d, d * 0.6214, brg(S.lat, S.lon, h.lat, h.lon)));
+                lines.push_back(fmt("%s - %s - %.0f\xC2\xB0", g.c_str(), ui::fmtDist(d).c_str(), brg(S.lat, S.lon, h.lat, h.lon)));
                 lines.push_back(fmt("%.1f dBm - %.1f dB\xC2\xB5V/m - SNR %.0f dB %s", dbm, p.e + 10 * std::log10(r->in.pwr / 1000), sn, ok ? "\xE2\x9C\x93" : "\xE2\x9C\x97"));
                 double tot = 0, land = 0, lake = p.mix[LAKE], sea = p.mix[SEA];
                 for (int c = 0; c < 7; c++) tot += p.mix[c];
@@ -798,7 +813,7 @@ void GroundWaveTab::drawMap(ImVec2 size) {
                 lines.push_back("Path: " + mix);
                 auto sg = [](double v) { return fmt("%s%.1f", v >= 0 ? "+" : "-", std::fabs(v)); };
                 if (r->T.on) {
-                    lines.push_back(fmt("RX ground %.0f m - eff. height TX %.0f m (%s dB), RX %.0f m (%s dB)", p.zr, p.htx, sg(p.gT).c_str(), p.hrx, sg(p.gR).c_str()));
+                    lines.push_back(fmt("RX ground %s - eff. height TX %s (%s dB), RX %s (%s dB)", ui::fmtHeight(p.zr).c_str(), ui::fmtHeight(p.htx).c_str(), sg(p.gT).c_str(), ui::fmtHeight(p.hrx).c_str(), sg(p.gR).c_str()));
                     lines.push_back(fmt("Hills -%.1f dB", p.tl));
                 } else lines.push_back(fmt("Height gain TX %s dB, RX %s dB - terrain off", sg(p.gT).c_str(), sg(p.gR).c_str()));
             }
@@ -900,12 +915,13 @@ void GroundWaveTab::drawChart(ImVec2 size) {
         ImVec2 ts = sm->CalcTextSizeA(sm->FontSize, 1e9f, 0, t.c_str());
         dl->AddText(sm, sm->FontSize, ImVec2(X(0) - 6 - ts.x, Y(v) - ts.y / 2), mute, t.c_str());
     }
-    double step = R <= 100 ? 20 : R <= 200 ? 50 : R <= 400 ? 50 : R <= 700 ? 100 : 200;
+    double RU = ui::kmToU(R);   // axis in the chosen units
+    double step = RU <= 70 ? 10 : RU <= 100 ? 20 : RU <= 250 ? 50 : RU <= 450 ? 50 : RU <= 700 ? 100 : 200;
     if (W < 520) step *= 2;
-    for (double d = 0; d <= R + 1e-6; d += step) {
-        std::string t = d == 0 ? "0" : fmt("%g km", d);
+    for (double v = 0; v <= RU + 1e-6; v += step) {
+        std::string t = v == 0 ? "0" : fmt("%g %s", v, ui::distUnit());
         ImVec2 ts = sm->CalcTextSizeA(sm->FontSize, 1e9f, 0, t.c_str());
-        dl->AddText(sm, sm->FontSize, ImVec2(X(d) - ts.x / 2, p0.y + H - mb + 6), mute, t.c_str());
+        dl->AddText(sm, sm->FontSize, ImVec2(X(ui::uToKm(v)) - ts.x / 2, p0.y + H - mb + 6), mute, t.c_str());
     }
     struct End { std::string b; bool sel; float x, y; };
     std::vector<End> ends;
@@ -962,7 +978,7 @@ void GroundWaveTab::drawCond() {
                      "(SRTM, USGS 3DEP and others); coastlines and lakes from Natural Earth 1:50m (built in); map tiles (c) Esri and "
                      "OpenStreetMap contributors. Model: smooth-earth ground wave per ITU-R P.368, Millington's method across coast and "
                      "lake boundaries, Norton height gain, Bullington knife-edge loss (ITU-R P.526) for hills, ground constants after "
-                     "ITU-R P.527, man-made noise after ITU-R P.372. Sky wave is not included: at night on 160/80 m it will dominate beyond ~100 km.");
+                     "ITU-R P.527, man-made noise after ITU-R P.372. Sky wave is not included: at night on 160/80 m it will dominate beyond ~100 km (60 mi).");
     ImGui::PopFont();
     ui::linkText("Open-Meteo", "https://open-meteo.com/"); ImGui::SameLine();
     ui::linkText("AWS Terrain Tiles", "https://registry.opendata.aws/terrain-tiles/"); ImGui::SameLine();
@@ -970,6 +986,15 @@ void GroundWaveTab::drawCond() {
 }
 
 void GroundWaveTab::draw() {
+    if (lastImp_ != ui::imperial()) {   // units changed: convert the typed elevation and redo the readouts
+        bool was = lastImp_;
+        lastImp_ = ui::imperial();
+        char* end = nullptr;
+        double v = std::strtod(selev_, &end);
+        if (selev_[0] && end && *end == 0 && std::isfinite(v))
+            std::snprintf(selev_, sizeof selev_, "%.0f", was ? v * 0.3048 : v / 0.3048);
+        if (!first_) changed();
+    }
     if (first_) { first_ = false; run(); }
     if (pendingRun_ > 0 && ImGui::GetTime() >= pendingRun_) run();
     float sideW = ImGui::GetFontSize() * 21;

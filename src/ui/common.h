@@ -27,6 +27,18 @@ ImU32 hexColor(const char* hex, int alpha = 255);
 ImU32 hsl(double h, double s, double l, int alpha = 255);
 ImVec4 toVec4(ImU32 c);
 
+// ---- units: one Imperial / Metric choice for the whole program ----
+bool imperial();
+void setImperial(bool on);
+const char* distUnit();                 // "mi" or "km"
+double kmToU(double km);                // km -> display distance
+double uToKm(double v);
+std::string fmtDist(double km, int decimals = 0);   // "12 mi" / "19 km"
+const char* heightUnit();               // "ft" or "m"
+double mToH(double m);                  // metres -> display height
+double hToM(double v);
+std::string fmtHeight(double m);        // "1,234 ft" / "376 m"
+
 // ---- widgets ----
 void helpMarker(const char* text);
 void sectionTitle(const char* text);

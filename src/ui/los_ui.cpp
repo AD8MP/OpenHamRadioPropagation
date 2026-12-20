@@ -68,9 +68,19 @@ private:
     bool fitPending_ = false, firstRun_ = true;
 
     double unit() const { return feet_ ? FT : 1; }
+    // Follow the program-wide Imperial / Metric choice: convert the typed heights when it changes.
+    void syncUnits() {
+        bool nf = ui::imperial();
+        if (nf == feet_) return;
+        double f = nf ? 1 / FT : FT;
+        hA_ = std::round(hA_ * f * 10) / 10; hB_ = std::round(hB_ * f * 10) / 10; cover_ = std::round(cover_ * f * 10) / 10;
+        feet_ = nf;
+        if (cov_.W > 0) covMsg_ = "Coverage radius A " + fmtD(cov_.rA) + ", B " + fmtD(cov_.rB) + ". Receiving antenna assumed at the other station's height.";
+        markStateDirty();
+    }
     void paintCoverage();
     std::string fmtH(double m) const { return feet_ ? ui::thousands(m / FT) + " ft" : ui::thousands(m) + " m"; }
-    static std::string fmtD(double m) { return fmt("%.1f km / %.1f mi", m / 1000, m / 1609.344); }
+    static std::string fmtD(double m) { return ui::fmtDist(m / 1000, 1); }
     void run();
     void coverage();
     void drawControls();
@@ -289,15 +299,13 @@ void LosTab::drawControls() {
         ImGui::PopID();
     }
     ui::sectionTitle("Radio");
-    ui::rowLabel("Height units");
+    ui::rowLabel("Units");
     int u = feet_ ? 0 : 1;
-    bool uc = ImGui::RadioButton("feet", &u, 0);
+    bool uc = ImGui::RadioButton("feet, miles", &u, 0);
     ImGui::SameLine();
-    uc |= ImGui::RadioButton("meters", &u, 1);
-    if (uc) {
-        bool nf = u == 0;
-        if (nf != feet_) { double f = nf ? 1 / FT : FT; hA_ = std::round(hA_ * f * 10) / 10; hB_ = std::round(hB_ * f * 10) / 10; cover_ = std::round(cover_ * f * 10) / 10; feet_ = nf; markStateDirty(); }
-    }
+    uc |= ImGui::RadioButton("meters, km", &u, 1);
+    if (uc) { ui::setImperial(u == 0); syncUnits(); markStateDirty(); }
+    if (ImGui::IsItemHovered()) ImGui::SetTooltip("The same choice as the Units menu at the top: it changes the whole program");
     ui::rowLabel("Frequency"); ImGui::SetNextItemWidth(100);
     if (ui::inputCommit("##freq", &freq_, "%.3f")) rerun = true;
     ImGui::SameLine(); ImGui::TextUnformatted("MHz"); ImGui::SameLine();
@@ -323,7 +331,8 @@ void LosTab::drawControls() {
     ui::sectionTitle("Line-of-sight coverage shading");
     if (ImGui::Checkbox("Shade what each station can see", &covOn_)) { markStateDirty(); coverage(); }
     ui::rowLabel("Coverage range", lw * 1.25f); ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
-    const char* rl[] = {"Auto (radio horizon)", "25 km / 16 mi", "50 km / 31 mi", "100 km / 62 mi", "150 km / 93 mi"};
+    const char* rl[] = {"Auto (radio horizon)", "25 km", "50 km", "100 km", "150 km"};
+    if (feet_) { rl[1] = "16 mi"; rl[2] = "31 mi"; rl[3] = "62 mi"; rl[4] = "93 mi"; }
     int rv[] = {0, 25, 50, 100, 150};
     int ri = 0; for (int i = 0; i < 5; i++) if (rv[i] == covRange_) ri = i;
     if (ImGui::Combo("##rng", &ri, rl, 5)) { covRange_ = rv[ri]; markStateDirty(); coverage(); }
@@ -573,6 +582,7 @@ void LosTab::drawProfile(ImVec2 size) {
 }
 
 void LosTab::draw() {
+    syncUnits();
     if (firstRun_) { firstRun_ = false; run(); }
     float sideW = ImGui::GetFontSize() * 24;
     ImGui::BeginChild("##losside", ImVec2(sideW, 0), ImGuiChildFlags_Borders | ImGuiChildFlags_ResizeX);

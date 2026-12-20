@@ -334,12 +334,12 @@ private:
     int resGen_ = 0;
 
     // helpers
-    bool imp() const { return S.units == "imp"; }
+    bool imp() const { return ui::imperial(); }
     const char* UL() const { return imp() ? "mi" : "km"; }
     double toU(double km) const { return imp() ? km * KM_TO_MI : km; }
     double fromU(double v) const { return imp() ? v / KM_TO_MI : v; }
     std::string Lf(double km) const { return ui::thousands(toU(km)) + " " + UL(); }
-    std::string fmtKm(double km) const { return Lf(km) + (imp() ? " (" + ui::thousands(km) + " km)" : " (" + ui::thousands(km * KM_TO_MI) + " mi)"); }
+    std::string fmtKm(double km) const { return Lf(km); }
     LinkInputs link() const;
     IonoInputs ionoInputs(const State& s, const Ionosonde* st) const;
     const Ionosonde* liveStation() const { return stationIdx_ >= 0 && stationIdx_ < (int)stations_.size() ? &stations_[stationIdx_] : nullptr; }
@@ -1730,12 +1730,15 @@ void SkyWaveTab::drawSidebar() {
             ImGui::SetNextItemWidth(w3); if (ui::inputCommit("##fanS", &S.fanS, "%.2f")) { S.fanS = std::max(0.25, S.fanS); autoFit_ = true; rays = true; }
         }
         ui::rowLabel("Antenna"); ImGui::SetNextItemWidth(70);
-        if (ImGui::InputDouble("##antH", &S.antH, 0, 0, "%.0f")) { S.antH = std::max(1.0, S.antH); markStateDirty(); }
-        ImGui::SameLine(); ImGui::TextUnformatted("ft high dipole"); ImGui::SameLine();
+        {   // stored in feet; shown in the chosen units
+            double hv = imp() ? S.antH : S.antH * 0.3048;
+            if (ImGui::InputDouble("##antH", &hv, 0, 0, imp() ? "%.0f" : "%.1f")) { S.antH = std::max(1.0, imp() ? hv : hv / 0.3048); markStateDirty(); }
+        }
+        ImGui::SameLine(); ImGui::TextUnformatted(imp() ? "ft high dipole" : "m high dipole"); ImGui::SameLine();
         if (ImGui::Button("Use lobe")) {
             S.el = dipoleLobeDeg(S.antH, S.f);
             double lam = 299.792458 / S.f, hm = S.antH * 0.3048;
-            msg_ = fmt("A horizontal dipole %g ft (%.2f wavelengths) high on %g MHz has its main lobe at %g deg above the horizon (flat ground).", S.antH, hm / lam, S.f, S.el);
+            msg_ = fmt("A horizontal dipole %s (%.2f wavelengths) high on %g MHz has its main lobe at %g deg above the horizon (flat ground).", ui::fmtHeight(hm).c_str(), hm / lam, S.f, S.el);
             rays = true;
         }
         if (ImGui::IsItemHovered()) ImGui::SetTooltip("Set take-off angle to the main lobe of a horizontal dipole at this height");
@@ -1869,8 +1872,9 @@ void SkyWaveTab::drawSidebar() {
 
     if (header("Display")) {
         ui::rowLabel("Units"); ImGui::SetNextItemWidth(fw);
-        int u = imp() ? 1 : 0; const char* us[] = {"Metric (km)", "Imperial (miles)"};
-        if (ImGui::Combo("##units", &u, us, 2)) { S.units = u ? "imp" : "metric"; markStateDirty(); }
+        int u = imp() ? 1 : 0; const char* us[] = {"Metric (km, m)", "Imperial (mi, ft)"};
+        if (ImGui::Combo("##units", &u, us, 2)) { ui::setImperial(u == 1); markStateDirty(); }
+        if (ImGui::IsItemHovered()) ImGui::SetTooltip("The same choice as the Units menu at the top: it changes the whole program");
         ui::rowLabel("View"); ImGui::SetNextItemWidth(fw);
         int v = S.view == "flat" ? 1 : 0; const char* vs[] = {"Globe cross-section", "Unrolled: distance x height"};
         if (ImGui::Combo("##view", &v, vs, 2)) { S.view = v ? "flat" : "globe"; markStateDirty(); fitView(); }

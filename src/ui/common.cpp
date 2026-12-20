@@ -225,4 +225,21 @@ void boxedText(ImDrawList* dl, ImVec2 p, ImU32 fg, ImU32 bg, const char* text, b
     dl->AddText(p, fg, text);
 }
 
+// ---- units ----
+static bool g_imperial = true;
+bool imperial() { return g_imperial; }
+void setImperial(bool on) { g_imperial = on; }
+const char* distUnit() { return g_imperial ? "mi" : "km"; }
+double kmToU(double km) { return g_imperial ? km / 1.609344 : km; }
+double uToKm(double v) { return g_imperial ? v * 1.609344 : v; }
+std::string fmtDist(double km, int decimals) {
+    double v = kmToU(km);
+    if (decimals <= 0) return thousands(v) + " " + distUnit();
+    return fmt("%.*f %s", decimals, v, distUnit());
+}
+const char* heightUnit() { return g_imperial ? "ft" : "m"; }
+double mToH(double m) { return g_imperial ? m / 0.3048 : m; }
+double hToM(double v) { return g_imperial ? v * 0.3048 : v; }
+std::string fmtHeight(double m) { return thousands(mToH(m)) + " " + heightUnit(); }
+
 } // namespace ohrp::ui

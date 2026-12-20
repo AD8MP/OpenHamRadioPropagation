@@ -40,6 +40,9 @@ App::App() {
         st = json::parse(s, nullptr, false);
         if (st.is_discarded()) st = json::object();
     }
+    // one Imperial / Metric choice for the whole program (older files: take it from Line of sight)
+    if (st.contains("units") && st["units"].is_string()) ui::setImperial(st["units"].get<std::string>() != "metric");
+    else if (st.contains("los") && st["los"].is_object()) ui::setImperial(st["los"].value("units", std::string("ft")) != "m");
     for (auto& t : tabs_) {
         if (st.contains(t->key())) {
             try { t->loadState(st[t->key()]); } catch (...) {}
@@ -53,6 +56,7 @@ void App::saveNow() {
     st["app"] = "Open Ham Radio Propagation";
     st["version"] = OHRP_VERSION;
     st["tab"] = current_;
+    st["units"] = ui::imperial() ? "imperial" : "metric";
     for (auto& t : tabs_) st[t->key()] = t->saveState();
     platform::writeFile(statePath(), st.dump(2));
     g_dirty = false;
@@ -87,7 +91,15 @@ void App::frame() {
     ImGui::SameLine();
     ui::mutedText("  AD8MP");
     float right = ImGui::GetContentRegionMax().x;
-    ImGui::SameLine(right - ImGui::GetFontSize() * 13.2f);
+    ImGui::SameLine(right - ImGui::GetFontSize() * 23.0f);
+    {
+        int u = ui::imperial() ? 0 : 1;
+        const char* un[] = {"Imperial (mi, ft)", "Metric (km, m)"};
+        ImGui::SetNextItemWidth(ImGui::GetFontSize() * 9.3f);
+        if (ImGui::Combo("##units", &u, un, 2)) { ui::setImperial(u == 0); markStateDirty(); }
+        if (ImGui::IsItemHovered()) ImGui::SetTooltip("Distances and heights everywhere in the program");
+    }
+    ImGui::SameLine();
     if (ImGui::Button("Maps")) ui::openMaps();
     ImGui::SameLine();
     if (ImGui::Button("? Help (F1)")) openHelp(tabs_[current_]->key());

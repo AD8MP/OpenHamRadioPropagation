@@ -50,6 +50,7 @@ Close OHRP and replace `OHRP.exe` with the new one. Your settings and saved setu
 - Download an area (Lower 48, Alaska, Hawaii, Canada, US + Canada, or a box you draw) for offline use, where the provider allows it. Everything goes in the `maps` folder beside the program, and the Maps window shows what is stored and deletes it.
 
 **All tabs**
+- One Imperial (miles, feet) or Metric (km, metres) choice at the top of the window for every distance and height.
 - Saved setups.
 - Settings are remembered between runs.
 - Built-in help with every calculation and its sources.

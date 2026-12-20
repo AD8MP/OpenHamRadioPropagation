@@ -258,18 +258,22 @@ void TileMap::end() {
     {
         LatLon c = centre();
         double mpp = metresPerPixel(c.lat);
-        double target = 110 * mpp;
-        double nice = std::pow(10, std::floor(std::log10(target)));
-        for (double m : {1.0, 2.0, 5.0}) if (nice * m * 2 <= target) nice *= 1; // keep simple
-        double best = nice;
-        for (double m : {1.0, 2.0, 5.0, 10.0}) if (nice * m <= target) best = nice * m;
+        double target = 110 * mpp;   // metres the bar may cover
+        // choose a round length in the chosen units: miles / feet, or km / m
+        double unitM = imperial() ? (target >= 1609.344 * 0.5 ? 1609.344 : 0.3048) : (target >= 1000 ? 1000 : 1);
+        const char* un = imperial() ? (unitM > 1 ? "mi" : "ft") : (unitM > 1 ? "km" : "m");
+        double tU = target / unitM;
+        double nice = std::pow(10, std::floor(std::log10(tU)));
+        double bestU = nice;
+        for (double m : {1.0, 2.0, 5.0, 10.0}) if (nice * m <= tU) bestU = nice * m;
+        double best = bestU * unitM;
         float px = (float)(best / mpp);
         ImVec2 sb(p0_.x + 10, p0_.y + sz_.y - 26);
         dl_->AddRectFilled(ImVec2(sb.x - 3, sb.y - 14), ImVec2(sb.x + px + 50, sb.y + 6), IM_COL32(255, 255, 255, 170), 3);
         dl_->AddLine(sb, ImVec2(sb.x + px, sb.y), IM_COL32(30, 30, 30, 255), 2);
         dl_->AddLine(ImVec2(sb.x, sb.y - 5), sb, IM_COL32(30, 30, 30, 255), 2);
         dl_->AddLine(ImVec2(sb.x + px, sb.y - 5), ImVec2(sb.x + px, sb.y), IM_COL32(30, 30, 30, 255), 2);
-        std::string t = best >= 1000 ? fmt("%g km / %.1f mi", best / 1000, best / 1609.344) : fmt("%g m", best);
+        std::string t = fmt("%g %s", bestU, un);
         dl_->AddText(sm, fs, ImVec2(sb.x + 2, sb.y - 14), IM_COL32(30, 30, 30, 255), t.c_str());
     }
     if (src->account && mapAccountKey(src->account).empty()) {
