@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(OHRP VERSION 1.9.1 LANGUAGES C CXX)
+project(OHRP VERSION 1.9.2 LANGUAGES C CXX)
 
 # Open Ham Radio Propagation: sky wave, ground wave and line of sight in one
 # native program. Standard C++17; the only platform-specific code lives in
